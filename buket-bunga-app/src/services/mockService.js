@@ -7,7 +7,7 @@
  * Sistem Informasi Buket Bunga
  */
 
-const BASE_URL = '/api';
+const BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 // Export ORDER_STATUS agar kompatibel dengan kode lama
 export const ORDER_STATUS = {

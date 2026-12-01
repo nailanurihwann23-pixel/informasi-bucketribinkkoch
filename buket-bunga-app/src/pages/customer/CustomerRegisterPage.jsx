@@ -104,14 +104,9 @@ export default function CustomerRegisterPage() {
       }}
     >
       <div
+        className="auth-card"
         style={{
-          background: 'var(--color-white)',
-          borderRadius: 'var(--radius-xl)',
-          boxShadow: 'var(--shadow-lg)',
-          padding: 'var(--space-8)',
-          width: '100%',
           maxWidth: '480px',
-          border: '1px solid var(--color-pink-soft)',
         }}
       >
         {/* Header */}

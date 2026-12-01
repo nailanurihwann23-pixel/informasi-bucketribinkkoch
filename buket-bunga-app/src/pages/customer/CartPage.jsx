@@ -22,7 +22,7 @@ export default function CartPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="container" style={{ padding: 'var(--space-10) var(--space-4)', maxWidth: '1080px' }}>
+    <div className="container page-section" style={{ maxWidth: '1080px' }}>
       {/* Header Halaman */}
       <div style={{ marginBottom: 'var(--space-8)' }}>
         <h1 style={{ fontSize: 'var(--font-size-3xl)', marginBottom: 'var(--space-1)' }}>
@@ -70,11 +70,11 @@ export default function CartPage() {
         /* Keranjang Terisi */
         <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 'var(--space-8)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-8)' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(300px, 1fr)', gap: 'var(--space-8)', alignItems: 'start' }}>
+            <div className="cart-grid">
               
               {/* Daftar Item Keranjang */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 'var(--space-2)', borderBottom: '1px solid var(--color-border)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-2)', paddingBottom: 'var(--space-2)', borderBottom: '1px solid var(--color-border)' }}>
                   <span style={{ fontSize: 'var(--font-size-sm)', fontWeight: 600 }}>
                     {totalItems} Buket Dipilih ({items.length} Macam)
                   </span>
@@ -96,17 +96,7 @@ export default function CartPage() {
                   return (
                     <div
                       key={product.id}
-                      style={{
-                        background: 'var(--color-white)',
-                        borderRadius: 'var(--radius-lg)',
-                        padding: 'var(--space-5)',
-                        boxShadow: 'var(--shadow-sm)',
-                        border: '1px solid var(--color-border)',
-                        display: 'grid',
-                        gridTemplateColumns: '70px 1fr auto',
-                        gap: 'var(--space-4)',
-                        alignItems: 'center',
-                      }}
+                      className="cart-item-card"
                     >
                       {/* Visual Icon / Emoji */}
                       <div
@@ -203,7 +193,7 @@ export default function CartPage() {
                       </div>
 
                       {/* Subtotal & Tombol Hapus */}
-                      <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
+                      <div className="cart-item-card__subtotal">
                         <span style={{ fontWeight: 700, fontSize: 'var(--font-size-lg)', color: 'var(--color-pink-primary)' }}>
                           {formatRupiah(itemSubtotal)}
                         </span>
@@ -233,14 +223,12 @@ export default function CartPage() {
 
               {/* Ringkasan Belanja & Checkout Card */}
               <div
+                className="cart-summary-card responsive-card-pad"
                 style={{
                   background: 'var(--color-white)',
                   borderRadius: 'var(--radius-xl)',
-                  padding: 'var(--space-6)',
                   boxShadow: 'var(--shadow-md)',
                   border: '1px solid var(--color-pink-soft)',
-                  position: 'sticky',
-                  top: '100px',
                 }}
               >
                 <h2 style={{ fontSize: 'var(--font-size-xl)', marginBottom: 'var(--space-4)', paddingBottom: 'var(--space-3)', borderBottom: '1px solid var(--color-border)' }}>

@@ -7,7 +7,7 @@
  * Sistem Informasi Buket Bunga
  */
 
-const BASE_URL = 'http://localhost:3001/api';
+const BASE_URL = '/api';
 
 // Export ORDER_STATUS agar kompatibel dengan kode lama
 export const ORDER_STATUS = {

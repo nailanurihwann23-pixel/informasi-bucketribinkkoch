@@ -199,8 +199,8 @@ export default function OrderFormPage() {
   // Layar sukses pesanan
   if (orderSuccess) {
     return (
-      <div className="container" style={{ padding: 'var(--space-16) var(--space-4)', maxWidth: '640px' }}>
-        <div className="card card-body" style={{ textAlign: 'center', padding: 'var(--space-10)' }}>
+      <div className="container page-section" style={{ maxWidth: '640px' }}>
+        <div className="card card-body responsive-card-pad" style={{ textAlign: 'center' }}>
           <div style={{ fontSize: '4rem', marginBottom: 'var(--space-2)' }} aria-hidden="true">
             🎉
           </div>
@@ -231,10 +231,11 @@ export default function OrderFormPage() {
             <span
               id="order-code-display"
               style={{
-                fontSize: 'var(--font-size-2xl)',
+                fontSize: 'clamp(1.2rem, 4vw, 1.5rem)',
                 fontWeight: 'var(--font-weight-bold)',
                 color: 'var(--color-pink-primary)',
                 letterSpacing: '0.05em',
+                wordBreak: 'break-word',
               }}
             >
               {orderSuccess.id}
@@ -315,7 +316,7 @@ export default function OrderFormPage() {
   }
 
   return (
-    <div className="container" style={{ padding: 'var(--space-10) var(--space-4)', maxWidth: '960px' }}>
+    <div className="container page-section" style={{ maxWidth: '960px' }}>
       <div style={{ textAlign: 'center', marginBottom: 'var(--space-8)' }}>
         <h1 style={{ fontSize: 'var(--font-size-3xl)', marginBottom: 'var(--space-2)' }}>
           Formulir Pemesanan Buket
@@ -328,14 +329,7 @@ export default function OrderFormPage() {
       {loadingProducts ? (
         <LoadingSpinner label="Menyiapkan formulir pemesanan..." />
       ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: 'var(--space-8)',
-            alignItems: 'start',
-          }}
-        >
+        <div className="order-form-grid">
           {/* Formulir Input */}
           <form
             onSubmit={handleSubmit}
@@ -499,10 +493,8 @@ export default function OrderFormPage() {
 
           {/* Kotak Ringkasan Pesanan (Sticky) */}
           <div
-            className="card card-body"
+            className="card card-body order-summary-card"
             style={{
-              position: 'sticky',
-              top: '90px',
               border: '1.5px solid var(--color-pink-soft)',
               boxShadow: 'var(--shadow-md)',
             }}

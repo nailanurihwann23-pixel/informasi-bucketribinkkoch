@@ -159,22 +159,9 @@ export function CartProvider({ children }) {
         <div
           role="status"
           aria-live="polite"
+          className="toast-notification"
           style={{
-            position: 'fixed',
-            bottom: '24px',
-            right: '24px',
-            zIndex: 9999,
             background: toast.type === 'error' ? '#ef4444' : toast.type === 'warning' ? '#f59e0b' : 'var(--color-pink-primary)',
-            color: '#fff',
-            padding: '12px 20px',
-            borderRadius: 'var(--radius-lg)',
-            boxShadow: 'var(--shadow-xl)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            fontSize: 'var(--font-size-sm)',
-            maxWidth: '380px',
-            animation: 'fadeIn 0.25s ease-out',
           }}
         >
           <span>{toast.type === 'error' ? '⚠️' : toast.type === 'warning' ? '🔔' : '🌸'}</span>

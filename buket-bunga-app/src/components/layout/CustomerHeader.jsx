@@ -53,7 +53,7 @@ export default function CustomerHeader() {
         </nav>
 
         {/* CTA Desktop */}
-        <div className="customer-header__cta" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+        <div className="customer-header__cta">
           {user ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
               {isAdmin ? (
@@ -133,22 +133,55 @@ export default function CustomerHeader() {
           </Link>
         </div>
 
-        {/* Mobile hamburger */}
-        <button
-          className="customer-header__menu-btn"
-          aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-nav"
-          onClick={() => setMobileOpen((v) => !v)}
-        >
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-            {mobileOpen ? (
-              <path d="M4 4l14 14M18 4L4 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-            ) : (
-              <path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+        {/* Mobile actions (Keranjang + Hamburger) */}
+        <div className="customer-header__mobile-actions">
+          <Link
+            to={ROUTES.CART}
+            className="btn btn-secondary btn-sm"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              padding: '6px 10px',
+              minHeight: '36px',
+            }}
+            aria-label={`Keranjang belanja, ${totalItems} buket`}
+            onClick={() => setMobileOpen(false)}
+          >
+            <span>🛒</span>
+            {totalItems > 0 && (
+              <span
+                style={{
+                  background: 'var(--color-pink-primary)',
+                  color: '#fff',
+                  borderRadius: '999px',
+                  padding: '1px 6px',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  lineHeight: '1.2',
+                }}
+              >
+                {totalItems}
+              </span>
             )}
-          </svg>
-        </button>
+          </Link>
+
+          <button
+            className="customer-header__menu-btn"
+            aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav"
+            onClick={() => setMobileOpen((v) => !v)}
+          >
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+              {mobileOpen ? (
+                <path d="M4 4l14 14M18 4L4 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+              ) : (
+                <path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+              )}
+            </svg>
+          </button>
+        </div>
       </div>
 
       {/* Mobile nav */}

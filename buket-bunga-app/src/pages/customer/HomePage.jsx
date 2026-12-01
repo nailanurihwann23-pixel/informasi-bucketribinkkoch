@@ -25,12 +25,6 @@ export default function HomePage() {
       {/* ── Hero Section ───────────────────────────────────── */}
       <section
         className="home-hero"
-        style={{
-          background: 'linear-gradient(135deg, var(--color-pink-soft) 0%, var(--color-yellow-soft) 100%)',
-          padding: 'var(--space-20) 0',
-          position: 'relative',
-          overflow: 'hidden',
-        }}
         aria-label="Hero Toko Buket Bunga"
       >
         <div className="container" style={{ position: 'relative', zIndex: 2, textAlign: 'center' }}>
@@ -54,7 +48,7 @@ export default function HomePage() {
 
           <h1
             style={{
-              fontSize: 'clamp(2.2rem, 5vw, 3.8rem)',
+              fontSize: 'clamp(1.9rem, 5vw, 3.8rem)',
               fontWeight: 'var(--font-weight-bold)',
               color: 'var(--color-text-primary)',
               lineHeight: 1.15,
@@ -74,20 +68,12 @@ export default function HomePage() {
             </span>
           </h1>
 
-          <p
-            style={{
-              fontSize: 'var(--font-size-lg)',
-              color: 'var(--color-text-secondary)',
-              maxWidth: '560px',
-              margin: '0 auto var(--space-8)',
-              lineHeight: 'var(--line-height-relaxed)',
-            }}
-          >
+          <p className="home-hero__subtitle">
             Pilihan tepat untuk perayaan wisuda, ulang tahun, anniversary, hingga
             ungkapan terima kasih. Dirangkai rapi dengan penuh kehangatan.
           </p>
 
-          <div style={{ display: 'flex', gap: 'var(--space-4)', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 'var(--space-3)', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link to={ROUTES.CATALOG} className="btn btn-primary btn-lg" id="hero-btn-catalog">
               🌺 Jelajahi Katalog
             </Link>
@@ -100,8 +86,8 @@ export default function HomePage() {
 
 
 {/* ── Section Produk Unggulan ───────────────────────── */}
-      <section className="container" style={{ padding: 'var(--space-16) var(--space-4)' }} aria-label="Produk Unggulan">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 'var(--space-8)' }}>
+      <section className="container page-section" aria-label="Produk Unggulan">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 'var(--space-3)', marginBottom: 'var(--space-8)' }}>
           <div>
             <span style={{ fontSize: 'var(--font-size-xs)', fontWeight: 'var(--font-weight-semibold)', color: 'var(--color-pink-primary)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
               Paling Populer
@@ -154,7 +140,7 @@ export default function HomePage() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
               gap: 'var(--space-6)',
             }}
           >
@@ -201,12 +187,12 @@ export default function HomePage() {
       </section>
 
       {/* ── Section Tentang Toko ─────────────────────────── */}
-      <section className="container" style={{ padding: 'var(--space-16) var(--space-4)' }} aria-label="Tentang Kami">
+      <section className="container page-section" aria-label="Tentang Kami">
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: 'var(--space-10)',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+            gap: 'var(--space-8)',
             alignItems: 'center',
           }}
         >
@@ -214,13 +200,13 @@ export default function HomePage() {
             style={{
               background: 'linear-gradient(135deg, var(--color-pink-soft) 0%, var(--color-yellow-soft) 100%)',
               borderRadius: 'var(--radius-xl)',
-              padding: 'var(--space-12)',
+              padding: 'var(--space-8)',
               textAlign: 'center',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              minHeight: '280px',
+              minHeight: '240px',
             }}
           >
             <div style={{ fontSize: '5rem', marginBottom: 'var(--space-4)' }} aria-hidden="true">🌸</div>

@@ -78,7 +78,7 @@ export default function OrderStatusPage() {
   }
 
   return (
-    <div className="container" style={{ padding: 'var(--space-12) var(--space-4)', maxWidth: '800px' }}>
+    <div className="container page-section" style={{ maxWidth: '800px' }}>
       <div style={{ textAlign: 'center', marginBottom: 'var(--space-8)' }}>
         <h1 style={{ fontSize: 'var(--font-size-3xl)', marginBottom: 'var(--space-2)' }}>
           Lacak Status Pesanan
@@ -96,7 +96,7 @@ export default function OrderStatusPage() {
         noValidate
         aria-label="Pencarian Status Pesanan"
       >
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--space-4)', marginBottom: 'var(--space-4)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 'var(--space-4)', marginBottom: 'var(--space-4)' }}>
           <div className="form-group">
             <label className="form-label" htmlFor="search-orderId">
               Kode Pesanan <span className="required" aria-hidden="true">*</span>
@@ -164,7 +164,7 @@ export default function OrderStatusPage() {
 
       {/* Hasil Pelacakan */}
       {orderResult && (
-        <div className="card card-body" style={{ padding: 'var(--space-8)' }}>
+        <div className="card card-body responsive-card-pad">
           {/* Header Status */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-4)', paddingBottom: 'var(--space-4)', borderBottom: '1px solid var(--color-border)' }}>
             <div>
@@ -247,6 +247,8 @@ export default function OrderStatusPage() {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: 'var(--space-2)',
                     padding: 'var(--space-3) var(--space-4)',
                     background: 'var(--color-bg)',
                     borderRadius: 'var(--radius-md)',
@@ -266,7 +268,7 @@ export default function OrderStatusPage() {
               ))}
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--space-4)', padding: 'var(--space-4)', background: 'var(--color-bg)', borderRadius: 'var(--radius-md)', fontSize: 'var(--font-size-xs)' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 'var(--space-4)', padding: 'var(--space-4)', background: 'var(--color-bg)', borderRadius: 'var(--radius-md)', fontSize: 'var(--font-size-xs)' }}>
               <div>
                 <span style={{ color: 'var(--color-text-secondary)', display: 'block', marginBottom: '2px' }}>Penerima:</span>
                 <strong>{orderResult.customerName}</strong>

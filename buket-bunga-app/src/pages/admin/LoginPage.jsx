@@ -77,12 +77,8 @@ export default function LoginPage() {
       }}
     >
       <div
+        className="auth-card"
         style={{
-          background: 'var(--color-white)',
-          borderRadius: 'var(--radius-xl)',
-          boxShadow: 'var(--shadow-lg)',
-          padding: 'var(--space-10)',
-          width: '100%',
           maxWidth: '420px',
         }}
       >

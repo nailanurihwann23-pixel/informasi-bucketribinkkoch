@@ -61,7 +61,7 @@ export default function ProductDetailPage() {
   const emoji = CATEGORY_EMOJI[product.category] || '💐';
 
   return (
-    <div className="container" style={{ padding: 'var(--space-10) var(--space-4)' }}>
+    <div className="container page-section">
       {/* Breadcrumb & tombol kembali */}
       <nav aria-label="Navigasi kembali" style={{ marginBottom: 'var(--space-6)' }}>
         <Link to={ROUTES.CATALOG} className="btn btn-ghost btn-sm">
@@ -69,36 +69,19 @@ export default function ProductDetailPage() {
         </Link>
       </nav>
 
-      <div
-        className="card"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: 'var(--space-8)',
-          padding: 'var(--space-8)',
-          borderRadius: 'var(--radius-xl)',
-        }}
-      >
+      <div className="card product-detail-card">
         {/* Kolom Gambar/Visual */}
         <div
+          className="product-detail-card__media"
           style={{
-            background: 'linear-gradient(135deg, var(--color-pink-soft) 0%, var(--color-yellow-soft) 100%)',
-            borderRadius: 'var(--radius-lg)',
-            minHeight: '340px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            position: 'relative',
             padding: product.image ? 0 : 'var(--space-6)',
-            overflow: 'hidden',
           }}
         >
           {product.image ? (
             <img
               src={product.image}
               alt={product.name}
-              style={{ width: '100%', height: '100%', minHeight: '340px', maxHeight: '450px', objectFit: 'cover' }}
+              style={{ width: '100%', height: '100%', maxHeight: '450px', objectFit: 'cover' }}
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
@@ -192,7 +175,7 @@ export default function ProductDetailPage() {
           {/* Pengatur Kuantitas & Tombol CTA Pesan */}
           <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
             {!isOutOfStock && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
                 <span style={{ fontSize: 'var(--font-size-sm)', fontWeight: 600 }}>Jumlah:</span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <button

@@ -364,7 +364,7 @@ export default function OrderListPage() {
 
             {/* Info Pelanggan */}
             <div style={{ background: 'var(--color-bg)', padding: 'var(--space-3) var(--space-4)', borderRadius: 'var(--radius-md)' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-2)', fontSize: 'var(--font-size-xs)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 'var(--space-2)', fontSize: 'var(--font-size-xs)' }}>
                 <div>
                   <span style={{ color: 'var(--color-text-secondary)' }}>Pelanggan:</span>
                   <div style={{ fontWeight: 'var(--font-weight-bold)' }}>{selectedOrder.customerName}</div>
@@ -373,12 +373,12 @@ export default function OrderListPage() {
                   <span style={{ color: 'var(--color-text-secondary)' }}>Telepon:</span>
                   <div style={{ fontWeight: 'var(--font-weight-bold)' }}>{selectedOrder.phone}</div>
                 </div>
-                <div style={{ gridColumn: 'span 2', marginTop: 'var(--space-1)' }}>
+                <div style={{ gridColumn: '1 / -1', marginTop: 'var(--space-1)' }}>
                   <span style={{ color: 'var(--color-text-secondary)' }}>Alamat Pengiriman:</span>
                   <div>{selectedOrder.address || '–'}</div>
                 </div>
                 {selectedOrder.note && (
-                  <div style={{ gridColumn: 'span 2', marginTop: 'var(--space-1)' }}>
+                  <div style={{ gridColumn: '1 / -1', marginTop: 'var(--space-1)' }}>
                     <span style={{ color: 'var(--color-text-secondary)' }}>Catatan Khusus:</span>
                     <div style={{ fontStyle: 'italic', color: 'var(--color-pink-primary)' }}>"{selectedOrder.note}"</div>
                   </div>
@@ -439,13 +439,13 @@ export default function OrderListPage() {
               <label htmlFor="select-status-order" className="form-label" style={{ marginBottom: 'var(--space-2)' }}>
                 Ubah Tahapan Status:
               </label>
-              <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center' }}>
+              <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center', flexWrap: 'wrap' }}>
                 <select
                   id="select-status-order"
                   className="form-input form-select"
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value)}
-                  style={{ flex: 1 }}
+                  style={{ flex: '1 1 180px' }}
                 >
                   {Object.values(ORDER_STATUS).map((status) => (
                     <option key={status} value={status}>

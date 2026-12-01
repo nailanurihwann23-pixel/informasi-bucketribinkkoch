@@ -47,7 +47,7 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="container" style={{ padding: 'var(--space-12) var(--space-4)', maxWidth: '960px' }}>
+    <div className="container page-section" style={{ maxWidth: '960px' }}>
       {/* Header */}
       <div style={{ textAlign: 'center', marginBottom: 'var(--space-10)' }}>
         <h1 style={{ fontSize: 'var(--font-size-3xl)', marginBottom: 'var(--space-2)' }}>
@@ -61,13 +61,13 @@ export default function ContactPage() {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
           gap: 'var(--space-8)',
           marginBottom: 'var(--space-12)',
         }}
       >
         {/* Kartu Informasi Toko */}
-        <div className="card card-body" style={{ padding: 'var(--space-8)' }}>
+        <div className="card card-body responsive-card-pad">
           <h2 style={{ fontSize: 'var(--font-size-lg)', marginBottom: 'var(--space-4)', paddingBottom: 'var(--space-2)', borderBottom: '1px solid var(--color-border)' }}>
             Informasi Florist
           </h2>
@@ -144,7 +144,7 @@ export default function ContactPage() {
         </div>
 
         {/* Formulir Kirim Pertanyaan Demo */}
-        <div className="card card-body" style={{ padding: 'var(--space-8)' }}>
+        <div className="card card-body responsive-card-pad">
           <h2 style={{ fontSize: 'var(--font-size-lg)', marginBottom: 'var(--space-4)', paddingBottom: 'var(--space-2)', borderBottom: '1px solid var(--color-border)' }}>
             Kirim Pesan &amp; Pertanyaan
           </h2>
@@ -221,7 +221,7 @@ export default function ContactPage() {
       </div>
 
       {/* ── FAQ Section ───────────────────────────────────── */}
-      <div className="card card-body" style={{ padding: 'var(--space-8)' }} aria-label="Pertanyaan Umum">
+      <div className="card card-body responsive-card-pad" aria-label="Pertanyaan Umum">
         <h2 style={{ fontSize: 'var(--font-size-xl)', marginBottom: 'var(--space-2)', textAlign: 'center' }}>
           Pertanyaan Umum (FAQ)
         </h2>

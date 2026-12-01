@@ -110,6 +110,8 @@ import { changePassword } from '../../services/mockService.js';
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 'var(--space-3)',
           }}
         >
           <div>
@@ -126,13 +128,13 @@ import { changePassword } from '../../services/mockService.js';
 
       {/* Profil Header Card */}
       <div
+        className="responsive-card-pad"
         style={{
           background: 'var(--color-white)',
           borderRadius: 'var(--radius-xl)',
-          padding: 'var(--space-6) var(--space-8)',
           boxShadow: 'var(--shadow-md)',
           border: '1px solid var(--color-pink-soft)',
-          marginBottom: 'var(--space-8)',
+          marginBottom: 'var(--space-6)',
           display: 'flex',
           flexWrap: 'wrap',
           justifyContent: 'space-between',
@@ -140,7 +142,7 @@ import { changePassword } from '../../services/mockService.js';
           gap: 'var(--space-4)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
           <div
             style={{
               width: '64px',
@@ -153,12 +155,13 @@ import { changePassword } from '../../services/mockService.js';
               fontSize: '1.8rem',
               color: 'white',
               boxShadow: 'var(--shadow-sm)',
+              flexShrink: 0,
             }}
           >
             {isAdmin ? '🛡️' : '👤'}
           </div>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
               <h1 style={{ fontSize: 'var(--font-size-2xl)', margin: 0 }}>{user.name}</h1>
               <span
                 className={`badge ${isAdmin ? 'badge-warning' : 'badge-primary'}`}
@@ -178,27 +181,75 @@ import { changePassword } from '../../services/mockService.js';
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 'var(--space-3)' }}>
+        <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
           <Link to={ROUTES.ORDER_FORM} className="btn btn-primary btn-sm">
             🌸 Pesan Buket Baru
           </Link>
           <button onClick={logout} className="btn btn-secondary btn-sm">
             🚪 Keluar
           </button>
-{/* UI Ubah Kata Sandi */}
-<div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginTop: 'var(--space-4)' }}>
-  <h3 style={{ fontSize: 'var(--font-size-lg)' }}>Ubah Kata Sandi</h3>
-  <input type="password" placeholder="Kata sandi lama" value={oldPwd} onChange={e => setOldPwd(e.target.value)} style={{ padding: 'var(--space-2)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }} />
-  <input type="password" placeholder="Kata sandi baru" value={newPwd} onChange={e => setNewPwd(e.target.value)} style={{ padding: 'var(--space-2)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }} />
-  <input type="password" placeholder="Konfirmasi kata sandi baru" value={confirmPwd} onChange={e => setConfirmPwd(e.target.value)} style={{ padding: 'var(--space-2)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }} />
-  <button onClick={handleChangePassword} disabled={pwdLoading} className="btn btn-primary btn-sm">
-    {pwdLoading ? 'Menyimpan...' : 'Ubah Kata Sandi'}
-  </button>
-  {pwdMessage && (
-    <p style={{ color: pwdMessage.type === 'error' ? 'var(--color-danger)' : 'var(--color-success)', marginTop: 'var(--space-2)' }}>{pwdMessage.text}</p>
-  )}
-</div>
         </div>
+      </div>
+
+      {/* Card Ubah Kata Sandi */}
+      <div
+        className="card card-body"
+        style={{
+          marginBottom: 'var(--space-8)',
+        }}
+      >
+        <h2 style={{ fontSize: 'var(--font-size-lg)', marginBottom: 'var(--space-3)' }}>
+          🔐 Ubah Kata Sandi
+        </h2>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+            gap: 'var(--space-3)',
+            alignItems: 'end',
+          }}
+        >
+          <input
+            type="password"
+            className="form-input"
+            placeholder="Kata sandi lama"
+            value={oldPwd}
+            onChange={(e) => setOldPwd(e.target.value)}
+          />
+          <input
+            type="password"
+            className="form-input"
+            placeholder="Kata sandi baru"
+            value={newPwd}
+            onChange={(e) => setNewPwd(e.target.value)}
+          />
+          <input
+            type="password"
+            className="form-input"
+            placeholder="Konfirmasi kata sandi baru"
+            value={confirmPwd}
+            onChange={(e) => setConfirmPwd(e.target.value)}
+          />
+          <button
+            type="button"
+            onClick={handleChangePassword}
+            disabled={pwdLoading}
+            className="btn btn-primary"
+          >
+            {pwdLoading ? 'Menyimpan...' : 'Simpan Sandi Baru'}
+          </button>
+        </div>
+        {pwdMessage && (
+          <p
+            style={{
+              color: pwdMessage.type === 'error' ? 'var(--color-danger)' : 'var(--color-success)',
+              marginTop: 'var(--space-3)',
+              fontSize: 'var(--font-size-sm)',
+            }}
+          >
+            {pwdMessage.text}
+          </p>
+        )}
       </div>
 
       {/* Riwayat Pesanan Section */}

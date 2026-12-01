@@ -46,7 +46,7 @@ export default function CatalogPage() {
   }
 
   return (
-    <div className="container" style={{ padding: 'var(--space-12) var(--space-4)' }}>
+    <div className="container page-section">
       {/* ── Page Header ────────────────────────────────────── */}
       <div style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto var(--space-8)' }}>
         <h1 style={{ fontSize: 'var(--font-size-3xl)', marginBottom: 'var(--space-2)' }}>
@@ -81,8 +81,8 @@ export default function CatalogPage() {
         </div>
 
         {/* Search input & In-stock Checkbox */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-          <div style={{ position: 'relative', minWidth: '220px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', flexWrap: 'wrap', flex: '1 1 240px', justifyContent: 'flex-end' }}>
+          <div style={{ position: 'relative', flex: '1 1 180px', minWidth: 0 }}>
             <input
               type="search"
               className="form-input"

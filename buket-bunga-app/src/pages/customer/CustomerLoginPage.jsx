@@ -75,14 +75,9 @@ export default function CustomerLoginPage() {
       }}
     >
       <div
+        className="auth-card"
         style={{
-          background: 'var(--color-white)',
-          borderRadius: 'var(--radius-xl)',
-          boxShadow: 'var(--shadow-lg)',
-          padding: 'var(--space-8) var(--space-8)',
-          width: '100%',
           maxWidth: '440px',
-          border: '1px solid var(--color-pink-soft)',
         }}
       >
         {/* Header */}
@@ -128,6 +123,7 @@ export default function CustomerLoginPage() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            flexWrap: 'wrap',
             gap: 'var(--space-3)',
           }}
         >

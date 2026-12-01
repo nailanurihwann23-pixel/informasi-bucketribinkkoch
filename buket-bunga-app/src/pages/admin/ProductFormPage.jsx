@@ -218,7 +218,7 @@ export default function ProductFormPage() {
   return (
     <div style={{ maxWidth: '780px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
       {/* Header Form */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
         <div>
           <h2 style={{ fontSize: 'var(--font-size-xl)', color: 'var(--color-text-primary)' }}>
             {isEditMode ? 'Edit Produk Buket' : 'Tambah Produk Buket Baru'}
@@ -398,14 +398,14 @@ export default function ProductFormPage() {
             </div>
 
             {/* Input & Helper */}
-            <div style={{ flex: 1, minWidth: '220px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
                 <input
                   type="file"
                   id="photo-upload"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={handleFileChange}
-                  style={{ fontSize: 'var(--font-size-xs)' }}
+                  style={{ fontSize: 'var(--font-size-xs)', maxWidth: '100%' }}
                 />
                 {photoPreview && (
                   <button

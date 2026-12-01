@@ -111,7 +111,7 @@ export default function DashboardPage() {
             Mode Demo Aktif — Seluruh data operasional dihitung dari simulasi state in-memory.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+        <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
           <Link to={ROUTES.ADMIN_PRODUCT_NEW} className="btn btn-primary btn-sm">
             + Tambah Produk
           </Link>
@@ -125,7 +125,7 @@ export default function DashboardPage() {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
           gap: 'var(--space-4)',
         }}
       >
@@ -203,7 +203,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Row: Pesanan Terbaru & Peringatan Stok */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 'var(--space-6)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 'var(--space-6)' }}>
         {/* Kolom 1: 5 Pesanan Terbaru */}
         <div className="card card-body">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)' }}>

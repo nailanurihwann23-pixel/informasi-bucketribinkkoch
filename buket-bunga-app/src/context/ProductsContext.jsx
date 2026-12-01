@@ -40,6 +40,9 @@ export function ProductsProvider({ children }) {
 
   useEffect(() => {
     loadProducts();
+    const handleFocus = () => loadProducts();
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
   }, [loadProducts]);
 
   // --- CRUD — semua mengupdate state global langsung ---

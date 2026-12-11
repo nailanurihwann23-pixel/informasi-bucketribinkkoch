@@ -26,6 +26,7 @@ export default function CustomerFooter() {
           <nav className="customer-footer__links" aria-label="Navigasi footer">
             <Link to={ROUTES.HOME}>Beranda</Link>
             <Link to={ROUTES.CATALOG}>Katalog</Link>
+            <Link to={ROUTES.CUSTOM_BOUQUET}>Custom Buket</Link>
             <Link to={ROUTES.ORDER_FORM}>Pesan Sekarang</Link>
             <Link to={ROUTES.ORDER_STATUS}>Cek Status Pesanan</Link>
             <Link to={ROUTES.CONTACT}>Kontak &amp; Bantuan</Link>

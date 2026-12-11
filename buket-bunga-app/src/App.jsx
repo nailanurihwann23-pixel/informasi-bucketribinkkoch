@@ -31,6 +31,7 @@ import CustomerLoginPage from './pages/customer/CustomerLoginPage.jsx';
 import CustomerRegisterPage from './pages/customer/CustomerRegisterPage.jsx';
 import CustomerAccountPage from './pages/customer/CustomerAccountPage.jsx';
 import CartPage from './pages/customer/CartPage.jsx';
+import CustomBouquetPage from './pages/customer/CustomBouquetPage.jsx';
 
 // Admin Pages
 import LoginPage from './pages/admin/LoginPage.jsx';
@@ -68,6 +69,7 @@ export default function App() {
               <Route index element={<HomePage />} />
               <Route path="katalog" element={<CatalogPage />} />
               <Route path="katalog/:productId" element={<ProductDetailPage />} />
+              <Route path="custom-buket" element={<CustomBouquetPage />} />
               <Route path="pesan" element={<OrderFormPage />} />
               <Route path="status-pesanan" element={<OrderStatusPage />} />
               <Route path="kontak" element={<ContactPage />} />

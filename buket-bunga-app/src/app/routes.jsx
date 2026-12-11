@@ -14,6 +14,7 @@ export const ROUTES = {
   HOME:           '/',
   CATALOG:        '/katalog',
   PRODUCT_DETAIL: '/katalog/:productId',
+  CUSTOM_BOUQUET: '/custom-buket',
   ORDER_FORM:     '/pesan',
   ORDER_STATUS:   '/status-pesanan',
   CONTACT:        '/kontak',

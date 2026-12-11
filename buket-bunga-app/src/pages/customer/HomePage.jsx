@@ -77,6 +77,9 @@ export default function HomePage() {
             <Link to={ROUTES.CATALOG} className="btn btn-primary btn-lg" id="hero-btn-catalog">
               🌺 Jelajahi Katalog
             </Link>
+            <Link to={ROUTES.CUSTOM_BOUQUET} className="btn btn-accent btn-lg" id="hero-btn-custom">
+              ✨ Custom Buket
+            </Link>
             <Link to={ROUTES.ORDER_FORM} className="btn btn-secondary btn-lg" id="hero-btn-order">
               📝 Buat Pesanan Baru
             </Link>

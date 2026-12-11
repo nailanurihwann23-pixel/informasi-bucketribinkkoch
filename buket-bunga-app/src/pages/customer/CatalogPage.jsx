@@ -4,6 +4,8 @@
  */
 
 import { useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { ROUTES } from '../../app/routes.jsx';
 import { useProducts } from '../../context/ProductsContext.jsx';
 import ProductCard from '../../components/customer/ProductCard.jsx';
 import LoadingSpinner from '../../components/ui/LoadingSpinner.jsx';
@@ -48,13 +50,40 @@ export default function CatalogPage() {
   return (
     <div className="container page-section">
       {/* ── Page Header ────────────────────────────────────── */}
-      <div style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto var(--space-8)' }}>
+      <div style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto var(--space-6)' }}>
         <h1 style={{ fontSize: 'var(--font-size-3xl)', marginBottom: 'var(--space-2)' }}>
           Katalog Buket Bunga
         </h1>
         <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-base)' }}>
           Temukan rangkaian buket terbaik untuk merayakan berbagai momen berharga Anda.
         </p>
+      </div>
+
+      {/* ── Banner Custom Buket ────────────────────────────── */}
+      <div
+        className="card card-body"
+        style={{
+          marginBottom: 'var(--space-6)',
+          background: 'linear-gradient(135deg, var(--color-pink-soft) 0%, var(--color-yellow-soft) 100%)',
+          border: '1px solid var(--color-pink-soft)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 'var(--space-4)',
+        }}
+      >
+        <div>
+          <strong style={{ fontSize: 'var(--font-size-base)', color: 'var(--color-pink-dark)' }}>
+            ✨ Ingin Rangkaian Buket Sesuai Keinginan Sendiri?
+          </strong>
+          <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
+            Pilih sendiri jenis bunga/snack/uang, ukuran, warna pembungkus, pita, hingga aksesoris tambahan.
+          </p>
+        </div>
+        <Link to={ROUTES.CUSTOM_BOUQUET} className="btn btn-primary btn-sm">
+          🎨 Desain Custom Buket →
+        </Link>
       </div>
 
       {/* ── Filter Bar & Pencarian ─────────────────────────── */}

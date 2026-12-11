@@ -10,10 +10,11 @@ import { useAuth } from '../../context/useAuth.js';
 import { useCart } from '../../context/useCart.js';
 
 const NAV_LINKS = [
-  { to: ROUTES.HOME,         label: 'Beranda'   },
-  { to: ROUTES.CATALOG,      label: 'Katalog'   },
-  { to: ROUTES.ORDER_STATUS, label: 'Status Pesanan' },
-  { to: ROUTES.CONTACT,      label: 'Kontak'    },
+  { to: ROUTES.HOME,           label: 'Beranda'        },
+  { to: ROUTES.CATALOG,        label: 'Katalog'        },
+  { to: ROUTES.CUSTOM_BOUQUET, label: 'Custom Buket'   },
+  { to: ROUTES.ORDER_STATUS,   label: 'Status Pesanan' },
+  { to: ROUTES.CONTACT,        label: 'Kontak'         },
 ];
 
 export default function CustomerHeader() {

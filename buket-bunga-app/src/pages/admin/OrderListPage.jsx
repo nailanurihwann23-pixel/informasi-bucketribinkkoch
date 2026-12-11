@@ -407,6 +407,11 @@ export default function OrderListPage() {
                   >
                     <div>
                       <div style={{ fontWeight: 'var(--font-weight-semibold)' }}>{item.productNameSnapshot}</div>
+                      {item.customDescription && (
+                        <div style={{ fontSize: '11px', color: 'var(--color-pink-dark)', marginTop: '2px' }}>
+                          ✨ {item.customDescription}
+                        </div>
+                      )}
                       <div style={{ color: 'var(--color-text-secondary)' }}>
                         {formatRupiah(item.unitPriceSnapshot)} × {item.quantity} unit
                       </div>

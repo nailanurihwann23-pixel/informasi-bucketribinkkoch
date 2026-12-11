@@ -343,6 +343,11 @@ import { changePassword } from '../../services/mockService.js';
                       <span>
                         🌸 {item.productNameSnapshot}{' '}
                         <strong style={{ color: 'var(--color-text-secondary)' }}>x{item.quantity}</strong>
+                        {item.customDescription && (
+                          <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
+                            {item.customDescription}
+                          </div>
+                        )}
                       </span>
                       <span>{formatRupiah(item.subtotal)}</span>
                     </div>

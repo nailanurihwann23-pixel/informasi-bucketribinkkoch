@@ -257,6 +257,11 @@ export default function OrderStatusPage() {
                 >
                   <div>
                     <strong>{item.productNameSnapshot}</strong>
+                    {item.customDescription && (
+                      <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
+                        {item.customDescription}
+                      </div>
+                    )}
                     <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
                       {item.quantity} buket x {formatRupiah(item.unitPriceSnapshot)}
                     </div>

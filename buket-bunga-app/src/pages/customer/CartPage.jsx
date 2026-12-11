@@ -89,7 +89,7 @@ export default function CartPage() {
                 </div>
 
                 {items.map(({ product, quantity }) => {
-                  const emoji = CATEGORY_EMOJI[product.category] || '💐';
+                  const emoji = product.customDetails?.icon || CATEGORY_EMOJI[product.category] || '💐';
                   const itemSubtotal = product.price * quantity;
                   const isMaxStock = quantity >= product.stock;
 
@@ -129,21 +129,31 @@ export default function CartPage() {
 
                       {/* Info Buket */}
                       <div>
-                        <Link
-                          to={buildPath(ROUTES.PRODUCT_DETAIL, { productId: product.id })}
-                          style={{
-                            fontWeight: 600,
-                            fontSize: 'var(--font-size-base)',
-                            color: 'var(--color-text-primary)',
-                            display: 'block',
-                            marginBottom: '4px',
-                          }}
-                        >
-                          {product.name}
-                        </Link>
-                        <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginBottom: '8px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap', marginBottom: '4px' }}>
+                          <Link
+                            to={product.isCustom ? ROUTES.CUSTOM_BOUQUET : buildPath(ROUTES.PRODUCT_DETAIL, { productId: product.id })}
+                            style={{
+                              fontWeight: 600,
+                              fontSize: 'var(--font-size-base)',
+                              color: 'var(--color-text-primary)',
+                            }}
+                          >
+                            {product.name}
+                          </Link>
+                          {product.isCustom && (
+                            <span className="badge badge-pending" style={{ fontSize: '10px' }}>
+                              ✨ Custom
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginBottom: product.isCustom ? '4px' : '8px' }}>
                           Kategori: {product.category} &bull; Harga: {formatRupiah(product.price)}
                         </div>
+                        {product.isCustom && product.description && (
+                          <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)', marginBottom: '8px', lineHeight: 1.4 }}>
+                            {product.description}
+                          </div>
+                        )}
 
                         {/* Pengatur Kuantitas */}
                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>

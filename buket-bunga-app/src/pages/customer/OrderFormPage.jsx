@@ -155,6 +155,13 @@ export default function OrderFormPage() {
             unitPriceSnapshot: it.product.price,
             quantity: it.quantity,
             subtotal: it.product.price * it.quantity,
+            ...(it.product.isCustom
+              ? {
+                  isCustom: true,
+                  customDescription: it.product.description || '',
+                  customDetails: it.product.customDetails || null,
+                }
+              : {}),
           }))
         : [
             {
@@ -410,59 +417,109 @@ export default function OrderFormPage() {
               )}
             </div>
 
-            <h2 style={{ fontSize: 'var(--font-size-lg)', marginBottom: 'var(--space-4)', paddingBottom: 'var(--space-2)', borderBottom: '1px solid var(--color-border)' }}>
-              Pilihan Buket Bunga
-            </h2>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-2)', marginBottom: 'var(--space-4)', paddingBottom: 'var(--space-2)', borderBottom: '1px solid var(--color-border)' }}>
+              <h2 style={{ fontSize: 'var(--font-size-lg)', margin: 0 }}>
+                Pilihan Buket Bunga
+              </h2>
+              <Link to={ROUTES.CUSTOM_BOUQUET} className="btn btn-ghost btn-sm" style={{ fontSize: 'var(--font-size-xs)' }}>
+                ✨ Rangkai Custom Buket
+              </Link>
+            </div>
 
-            {/* Dropdown Produk */}
-            <div className="form-group" style={{ marginBottom: 'var(--space-4)' }}>
-              <label className="form-label" htmlFor="field-productId">
-                Pilih Model Buket <span className="required" aria-hidden="true">*</span>
-              </label>
-              <select
-                id="field-productId"
-                name="productId"
-                className={`form-input form-select ${errors.productId ? 'error' : ''}`}
-                value={formData.productId}
-                onChange={handleChange}
-                aria-required="true"
-              >
-                {products.map((p) => (
-                  <option key={p.id} value={p.id} disabled={p.stock <= 0}>
-                    {p.name} — {formatRupiah(p.price)} {p.stock <= 0 ? '(Stok Habis)' : `(Sisa ${p.stock})`}
-                  </option>
+            {hasCartItems ? (
+              <div style={{ marginBottom: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+                {cartItems.map(({ product, quantity }) => (
+                  <div
+                    key={product.id}
+                    style={{
+                      padding: 'var(--space-3)',
+                      background: 'var(--color-bg)',
+                      borderRadius: 'var(--radius-md)',
+                      border: '1px solid var(--color-border)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                      gap: 'var(--space-3)',
+                      fontSize: 'var(--font-size-xs)',
+                    }}
+                  >
+                    <div>
+                      <strong style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)' }}>
+                        {product.name}
+                      </strong>
+                      {product.isCustom && product.description && (
+                        <div style={{ color: 'var(--color-text-secondary)', marginTop: '2px', lineHeight: 1.4 }}>
+                          {product.description}
+                        </div>
+                      )}
+                      <div style={{ color: 'var(--color-text-secondary)', marginTop: '2px' }}>
+                        {quantity} buket × {formatRupiah(product.price)}
+                      </div>
+                    </div>
+                    <strong style={{ color: 'var(--color-pink-primary)', whiteSpace: 'nowrap' }}>
+                      {formatRupiah(product.price * quantity)}
+                    </strong>
+                  </div>
                 ))}
-              </select>
-              {errors.productId && (
-                <div className="form-error" role="alert">
-                  ⚠️ {errors.productId}
+                <div style={{ textAlign: 'right', marginTop: 'var(--space-1)' }}>
+                  <Link to={ROUTES.CART} style={{ fontSize: 'var(--font-size-xs)' }}>
+                    ✏️ Ubah Isi Keranjang
+                  </Link>
                 </div>
-              )}
-            </div>
+              </div>
+            ) : (
+              <>
+                {/* Dropdown Produk */}
+                <div className="form-group" style={{ marginBottom: 'var(--space-4)' }}>
+                  <label className="form-label" htmlFor="field-productId">
+                    Pilih Model Buket <span className="required" aria-hidden="true">*</span>
+                  </label>
+                  <select
+                    id="field-productId"
+                    name="productId"
+                    className={`form-input form-select ${errors.productId ? 'error' : ''}`}
+                    value={formData.productId}
+                    onChange={handleChange}
+                    aria-required="true"
+                  >
+                    {products.map((p) => (
+                      <option key={p.id} value={p.id} disabled={p.stock <= 0}>
+                        {p.name} — {formatRupiah(p.price)} {p.stock <= 0 ? '(Stok Habis)' : `(Sisa ${p.stock})`}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.productId && (
+                    <div className="form-error" role="alert">
+                      ⚠️ {errors.productId}
+                    </div>
+                  )}
+                </div>
 
-            {/* Kuantitas */}
-            <div className="form-group" style={{ marginBottom: 'var(--space-4)' }}>
-              <label className="form-label" htmlFor="field-quantity">
-                Jumlah Pesanan (Buket) <span className="required" aria-hidden="true">*</span>
-              </label>
-              <input
-                id="field-quantity"
-                name="quantity"
-                type="number"
-                min={1}
-                max={selectedProduct?.stock || 99}
-                className={`form-input ${errors.quantity ? 'error' : ''}`}
-                value={formData.quantity}
-                onChange={handleChange}
-                aria-required="true"
-                aria-describedby={errors.quantity ? 'err-quantity' : undefined}
-              />
-              {errors.quantity && (
-                <div id="err-quantity" className="form-error" role="alert">
-                  ⚠️ {errors.quantity}
+                {/* Kuantitas */}
+                <div className="form-group" style={{ marginBottom: 'var(--space-4)' }}>
+                  <label className="form-label" htmlFor="field-quantity">
+                    Jumlah Pesanan (Buket) <span className="required" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="field-quantity"
+                    name="quantity"
+                    type="number"
+                    min={1}
+                    max={selectedProduct?.stock || 99}
+                    className={`form-input ${errors.quantity ? 'error' : ''}`}
+                    value={formData.quantity}
+                    onChange={handleChange}
+                    aria-required="true"
+                    aria-describedby={errors.quantity ? 'err-quantity' : undefined}
+                  />
+                  {errors.quantity && (
+                    <div id="err-quantity" className="form-error" role="alert">
+                      ⚠️ {errors.quantity}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              </>
+            )}
 
             {/* Catatan / Kartu Ucapan */}
             <div className="form-group" style={{ marginBottom: 'var(--space-6)' }}>
@@ -485,7 +542,7 @@ export default function OrderFormPage() {
               type="submit"
               className="btn btn-primary btn-lg"
               style={{ width: '100%' }}
-              disabled={submitting || (selectedProduct && selectedProduct.stock <= 0)}
+              disabled={submitting || (!hasCartItems && selectedProduct && selectedProduct.stock <= 0)}
             >
               {submitting ? '⏳ Memproses Pesanan...' : '🌸 Kirim & Konfirmasi Pesanan'}
             </button>
@@ -503,7 +560,34 @@ export default function OrderFormPage() {
               Ringkasan Pembelian
             </h3>
 
-            {selectedProduct ? (
+            {hasCartItems ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+                {cartItems.map(({ product, quantity }) => (
+                  <div key={product.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--space-2)', fontSize: 'var(--font-size-xs)' }}>
+                    <span style={{ color: 'var(--color-text-primary)', fontWeight: 'var(--font-weight-medium)' }}>
+                      {product.name} <span style={{ color: 'var(--color-text-secondary)' }}>({quantity}x)</span>
+                    </span>
+                    <span style={{ whiteSpace: 'nowrap' }}>{formatRupiah(product.price * quantity)}</span>
+                  </div>
+                ))}
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
+                  <span>Kartu Ucapan:</span>
+                  <span style={{ color: 'var(--color-success)', fontWeight: 'var(--font-weight-medium)' }}>Gratis</span>
+                </div>
+
+                <hr style={{ border: 'none', borderTop: '1px dashed var(--color-border)', margin: 'var(--space-2) 0' }} />
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontWeight: 'var(--font-weight-bold)', fontSize: 'var(--font-size-base)' }}>
+                    Estimasi Total:
+                  </span>
+                  <span style={{ fontWeight: 'var(--font-weight-bold)', fontSize: 'var(--font-size-xl)', color: 'var(--color-pink-primary)' }}>
+                    {formatRupiah(calculatedTotal)}
+                  </span>
+                </div>
+              </div>
+            ) : selectedProduct ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)', fontWeight: 'var(--font-weight-medium)' }}>

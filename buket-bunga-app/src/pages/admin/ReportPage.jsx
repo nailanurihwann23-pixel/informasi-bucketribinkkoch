@@ -407,7 +407,9 @@ export default function ReportPage() {
                     </span>
                   </td>
                   <td style={{ textAlign: 'right', fontWeight: 'var(--font-weight-bold)' }}>
-                    {formatRupiah(o.total)}
+                    {o.total === 0 && (o.needsConsultation || o.items?.some((i) => i.isCustom))
+                      ? 'Konsul Admin'
+                      : formatRupiah(o.total)}
                   </td>
                 </tr>
               ))}

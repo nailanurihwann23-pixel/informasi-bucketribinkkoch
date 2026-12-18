@@ -5,7 +5,7 @@
 
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ROUTES } from '../../app/routes.jsx';
+import { ROUTES, buildPath } from '../../app/routes.jsx';
 import { getOrders, getProducts, getReportSummary } from '../../services/mockService.js';
 import { formatRupiah } from '../../utils/currency.js';
 import { ORDER_STATUS } from '../../data/mockOrders.js';
@@ -232,23 +232,41 @@ export default function DashboardPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {recentOrders.map((order) => (
-                    <tr key={order.id}>
-                      <td style={{ fontWeight: 'var(--font-weight-semibold)' }}>{order.id}</td>
-                      <td>
-                        <div style={{ fontSize: 'var(--font-size-sm)' }}>{order.customerName}</div>
-                        <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)' }}>
-                          {order.items?.length || 0} item
-                        </div>
-                      </td>
-                      <td style={{ fontWeight: 'var(--font-weight-semibold)' }}>{formatRupiah(order.total)}</td>
-                      <td>
-                        <span className={`badge ${getStatusBadgeClass(order.status)}`}>
-                          {order.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
+                  {recentOrders.map((order) => {
+                    const isCustomConsult =
+                      order.total === 0 &&
+                      (order.needsConsultation || order.items?.some((i) => i.isCustom));
+                    return (
+                      <tr key={order.id}>
+                        <td style={{ fontWeight: 'var(--font-weight-semibold)' }}>
+                          <Link
+                            to={buildPath(ROUTES.ADMIN_ORDER_DETAIL, { orderId: order.id })}
+                            style={{ color: 'var(--color-pink-primary)', textDecoration: 'none' }}
+                          >
+                            {order.id}
+                          </Link>
+                        </td>
+                        <td>
+                          <div style={{ fontSize: 'var(--font-size-sm)' }}>{order.customerName}</div>
+                          <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)' }}>
+                            {order.items?.length || 0} item
+                          </div>
+                        </td>
+                        <td style={{ fontWeight: 'var(--font-weight-semibold)' }}>
+                          {isCustomConsult ? (
+                            <span className="badge badge-pending">💬 Konsul Admin</span>
+                          ) : (
+                            formatRupiah(order.total)
+                          )}
+                        </td>
+                        <td>
+                          <span className={`badge ${getStatusBadgeClass(order.status)}`}>
+                            {order.status}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

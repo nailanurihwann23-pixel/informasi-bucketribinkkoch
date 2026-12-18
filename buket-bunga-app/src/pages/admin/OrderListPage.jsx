@@ -28,6 +28,8 @@ export default function OrderListPage() {
   // Selected Order for Detail Modal
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [newStatus, setNewStatus] = useState('');
+  const [agreedTotal, setAgreedTotal] = useState('');
+  const [adminNote, setAdminNote] = useState('');
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
@@ -51,6 +53,8 @@ export default function OrderListPage() {
             if (found) {
               setSelectedOrder(found);
               setNewStatus(found.status);
+              setAgreedTotal(found.total > 0 ? String(found.total) : '');
+              setAdminNote(found.adminNote || '');
             }
           }
         }
@@ -82,6 +86,8 @@ export default function OrderListPage() {
   const openOrderDetail = (order) => {
     setSelectedOrder(order);
     setNewStatus(order.status);
+    setAgreedTotal(order.total > 0 ? String(order.total) : '');
+    setAdminNote(order.adminNote || '');
   };
 
   const closeOrderDetail = () => {
@@ -96,17 +102,20 @@ export default function OrderListPage() {
     try {
       setUpdatingStatus(true);
       setFeedback(null);
-      const updated = await updateOrderStatus(selectedOrder.id, newStatus);
+      const updated = await updateOrderStatus(selectedOrder.id, newStatus, {
+        total: agreedTotal,
+        adminNote,
+      });
 
       // Perbarui list pesanan di state lokal
       setOrders((prev) =>
-        prev.map((o) => (o.id === updated.id ? { ...o, status: updated.status } : o))
+        prev.map((o) => (o.id === updated.id ? updated : o))
       );
       setSelectedOrder(updated);
 
       setFeedback({
         type: 'success',
-        text: `Status pesanan ${updated.id} berhasil diperbarui menjadi "${updated.status}".`,
+        text: `Pesanan ${updated.id} berhasil diperbarui (Status: "${updated.status}").`,
       });
     } catch (err) {
       setFeedback({
@@ -287,7 +296,9 @@ export default function OrderListPage() {
                       </div>
                     </td>
                     <td style={{ fontWeight: 'var(--font-weight-bold)', color: 'var(--color-text-primary)' }}>
-                      {formatRupiah(o.total)}
+                      {o.total === 0 && (o.needsConsultation || o.items?.some((i) => i.isCustom))
+                        ? <span className="badge badge-pending">💬 Konsul Admin</span>
+                        : formatRupiah(o.total)}
                     </td>
                     <td>
                       <span className={`badge ${getStatusBadgeClass(o.status)}`}>
@@ -397,28 +408,48 @@ export default function OrderListPage() {
                     key={idx}
                     style={{
                       display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
+                      flexDirection: 'column',
+                      gap: 'var(--space-2)',
                       padding: 'var(--space-2) var(--space-3)',
                       border: '1px solid var(--color-border)',
                       borderRadius: 'var(--radius-md)',
                       fontSize: 'var(--font-size-xs)',
                     }}
                   >
-                    <div>
-                      <div style={{ fontWeight: 'var(--font-weight-semibold)' }}>{item.productNameSnapshot}</div>
-                      {item.customDescription && (
-                        <div style={{ fontSize: '11px', color: 'var(--color-pink-dark)', marginTop: '2px' }}>
-                          ✨ {item.customDescription}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--space-2)' }}>
+                      <div>
+                        <div style={{ fontWeight: 'var(--font-weight-semibold)' }}>{item.productNameSnapshot}</div>
+                        {item.customDescription && (
+                          <div style={{ fontSize: '11px', color: 'var(--color-pink-dark)', marginTop: '2px', lineHeight: 1.4 }}>
+                            ✨ {item.customDescription}
+                          </div>
+                        )}
+                        <div style={{ color: 'var(--color-text-secondary)', marginTop: '2px' }}>
+                          {item.needsConsultation || (item.isCustom && item.unitPriceSnapshot === 0)
+                            ? `Konsultasi Admin × ${item.quantity} unit`
+                            : `${formatRupiah(item.unitPriceSnapshot)} × ${item.quantity} unit`}
                         </div>
-                      )}
-                      <div style={{ color: 'var(--color-text-secondary)' }}>
-                        {formatRupiah(item.unitPriceSnapshot)} × {item.quantity} unit
+                      </div>
+                      <div style={{ fontWeight: 'var(--font-weight-bold)', whiteSpace: 'nowrap' }}>
+                        {item.needsConsultation || (item.isCustom && item.subtotal === 0)
+                          ? 'Konsul'
+                          : formatRupiah(item.subtotal)}
                       </div>
                     </div>
-                    <div style={{ fontWeight: 'var(--font-weight-bold)' }}>
-                      {formatRupiah(item.subtotal)}
-                    </div>
+                    {item.referenceImage && (
+                      <div style={{ marginTop: '4px', paddingTop: '6px', borderTop: '1px dashed var(--color-border)' }}>
+                        <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)', marginBottom: '4px', fontWeight: 600 }}>
+                          📷 Foto Contoh dari Pelanggan:
+                        </div>
+                        <a href={item.referenceImage} target="_blank" rel="noopener noreferrer" title="Klik untuk melihat foto ukuran penuh">
+                          <img
+                            src={item.referenceImage}
+                            alt="Foto contoh buket pelanggan"
+                            style={{ width: '100%', maxHeight: '220px', objectFit: 'contain', borderRadius: 'var(--radius-sm)', background: 'var(--color-bg)' }}
+                          />
+                        </a>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -435,37 +466,84 @@ export default function OrderListPage() {
                 }}
               >
                 <span>Total:</span>
-                <span style={{ color: 'var(--color-pink-primary)' }}>{formatRupiah(selectedOrder.total)}</span>
+                <span style={{ color: 'var(--color-pink-primary)' }}>
+                  {selectedOrder.total === 0 && (selectedOrder.needsConsultation || selectedOrder.items?.some((i) => i.isCustom))
+                    ? 'Menunggu Harga Konsultasi'
+                    : formatRupiah(selectedOrder.total)}
+                </span>
               </div>
             </div>
 
-            {/* Form Ubah Status */}
-            <div style={{ marginTop: 'var(--space-2)', paddingTop: 'var(--space-3)', borderTop: '1px solid var(--color-border)' }}>
-              <label htmlFor="select-status-order" className="form-label" style={{ marginBottom: 'var(--space-2)' }}>
-                Ubah Tahapan Status:
-              </label>
-              <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center', flexWrap: 'wrap' }}>
-                <select
-                  id="select-status-order"
-                  className="form-input form-select"
-                  value={newStatus}
-                  onChange={(e) => setNewStatus(e.target.value)}
-                  style={{ flex: '1 1 180px' }}
-                >
-                  {Object.values(ORDER_STATUS).map((status) => (
-                    <option key={status} value={status}>
-                      {status}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={handleUpdateStatus}
-                  disabled={updatingStatus || newStatus === selectedOrder.status}
-                >
-                  {updatingStatus ? 'Menyimpan...' : 'Perbarui Status'}
-                </button>
+            {/* Form Ubah Status & Harga Konsultasi */}
+            <div style={{ marginTop: 'var(--space-2)', paddingTop: 'var(--space-3)', borderTop: '1px solid var(--color-border)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+              {(selectedOrder.needsConsultation || selectedOrder.items?.some((i) => i.isCustom)) && (
+                <div style={{ background: 'var(--color-pink-soft)', padding: 'var(--space-3)', borderRadius: 'var(--radius-md)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+                  <strong style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-pink-dark)' }}>
+                    💬 Konfirmasi Harga &amp; Catatan Konsultasi Custom Buket
+                  </strong>
+                  <div className="form-group">
+                    <label htmlFor="input-agreed-total" className="form-label" style={{ fontSize: 'var(--font-size-xs)' }}>
+                      Total Harga Kesepakatan (IDR)
+                    </label>
+                    <input
+                      id="input-agreed-total"
+                      type="number"
+                      min="0"
+                      step="1000"
+                      className="form-input"
+                      placeholder="Contoh: 175000"
+                      value={agreedTotal}
+                      onChange={(e) => setAgreedTotal(e.target.value)}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="input-admin-note" className="form-label" style={{ fontSize: 'var(--font-size-xs)' }}>
+                      Catatan / Balasan Admin untuk Pelanggan (Opsional)
+                    </label>
+                    <textarea
+                      id="input-admin-note"
+                      rows={2}
+                      className="form-input"
+                      placeholder="Contoh: Desain disetujui, pakai mawar pink & pita gold. Total Rp 175.000."
+                      value={adminNote}
+                      onChange={(e) => setAdminNote(e.target.value)}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="select-status-order" className="form-label" style={{ marginBottom: 'var(--space-2)', display: 'block' }}>
+                  Ubah Tahapan Status:
+                </label>
+                <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <select
+                    id="select-status-order"
+                    className="form-input form-select"
+                    value={newStatus}
+                    onChange={(e) => setNewStatus(e.target.value)}
+                    style={{ flex: '1 1 180px' }}
+                  >
+                    {Object.values(ORDER_STATUS).map((status) => (
+                      <option key={status} value={status}>
+                        {status}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={handleUpdateStatus}
+                    disabled={
+                      updatingStatus ||
+                      (newStatus === selectedOrder.status &&
+                        Number(agreedTotal || 0) === Number(selectedOrder.total || 0) &&
+                        adminNote === (selectedOrder.adminNote || ''))
+                    }
+                  >
+                    {updatingStatus ? 'Menyimpan...' : 'Simpan Perubahan'}
+                  </button>
+                </div>
               </div>
             </div>
 

@@ -20,6 +20,7 @@ const CATEGORY_EMOJI = {
 export default function CartPage() {
   const { items, updateQuantity, removeFromCart, clearCart, totalItems, totalPrice } = useCart();
   const navigate = useNavigate();
+  const hasConsultationItem = items.some((it) => it.product.needsConsultation || (it.product.isCustom && it.product.price === 0));
 
   return (
     <div className="container page-section" style={{ maxWidth: '1080px' }}>
@@ -147,7 +148,10 @@ export default function CartPage() {
                           )}
                         </div>
                         <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginBottom: product.isCustom ? '4px' : '8px' }}>
-                          Kategori: {product.category} &bull; Harga: {formatRupiah(product.price)}
+                          Kategori: {product.category} &bull; Harga:{' '}
+                          {product.needsConsultation || (product.isCustom && product.price === 0)
+                            ? 'Konsultasi Admin'
+                            : formatRupiah(product.price)}
                         </div>
                         {product.isCustom && product.description && (
                           <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)', marginBottom: '8px', lineHeight: 1.4 }}>
@@ -204,9 +208,15 @@ export default function CartPage() {
 
                       {/* Subtotal & Tombol Hapus */}
                       <div className="cart-item-card__subtotal">
-                        <span style={{ fontWeight: 700, fontSize: 'var(--font-size-lg)', color: 'var(--color-pink-primary)' }}>
-                          {formatRupiah(itemSubtotal)}
-                        </span>
+                        {product.needsConsultation || (product.isCustom && product.price === 0) ? (
+                          <span className="badge badge-pending" style={{ fontSize: 'var(--font-size-xs)' }}>
+                            💬 Konsul Admin
+                          </span>
+                        ) : (
+                          <span style={{ fontWeight: 700, fontSize: 'var(--font-size-lg)', color: 'var(--color-pink-primary)' }}>
+                            {formatRupiah(itemSubtotal)}
+                          </span>
+                        )}
                         <button
                           type="button"
                           onClick={() => removeFromCart(product.id)}
@@ -259,14 +269,20 @@ export default function CartPage() {
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: 'var(--space-2)',
                       paddingTop: 'var(--space-3)',
                       borderTop: '1px dashed var(--color-border)',
                       fontSize: 'var(--font-size-base)',
                     }}
                   >
                     <span style={{ fontWeight: 600 }}>Total Pembayaran:</span>
-                    <strong style={{ fontSize: 'var(--font-size-2xl)', color: 'var(--color-pink-primary)' }}>
-                      {formatRupiah(totalPrice)}
+                    <strong style={{ fontSize: hasConsultationItem ? 'var(--font-size-base)' : 'var(--font-size-2xl)', color: 'var(--color-pink-primary)', textAlign: 'right' }}>
+                      {hasConsultationItem
+                        ? totalPrice > 0
+                          ? `${formatRupiah(totalPrice)} + Custom (Konsul Admin)`
+                          : 'Menunggu Konsultasi Admin'
+                        : formatRupiah(totalPrice)}
                     </strong>
                   </div>
                 </div>

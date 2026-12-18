@@ -1,20 +1,19 @@
 /**
- * CustomBouquetPage.jsx — Halaman Rangkai Buket Custom Sesuai Keinginan Pelanggan
+ * CustomBouquetPage.jsx — Halaman Rangkai Buket Custom (Konsultasi Admin + Upload Foto Contoh)
  * Sistem Informasi Buket Bunga — RIBINKKOCH
  */
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../app/routes.jsx';
-import { formatRupiah } from '../../utils/currency.js';
 import { useCart } from '../../context/useCart.js';
 
 const BOUQUET_TYPES = [
-  { id: 'bunga',    label: 'Buket Bunga Segar', icon: '🌹', basePrice: 120000, desc: 'Rangkaian bunga segar pilihan' },
-  { id: 'snack',    label: 'Buket Snack',       icon: '🍿', basePrice: 85000,  desc: 'Aneka snack manis & gurih favorit' },
-  { id: 'money',    label: 'Money Bouquet',     icon: '💵', basePrice: 100000, desc: 'Jasa rangkai uang (belum termasuk nominal)' },
-  { id: 'skincare', label: 'Buket Skincare',    icon: '✨', basePrice: 135000, desc: 'Rangkaian kado skincare / kosmetik' },
-  { id: 'mix',      label: 'Mix / Kombinasi',   icon: '💐', basePrice: 165000, desc: 'Gabungan bunga + snack / kado spesial' },
+  { id: 'bunga',    label: 'Buket Bunga Segar', icon: '🌹', desc: 'Rangkaian bunga segar pilihan' },
+  { id: 'snack',    label: 'Buket Snack',       icon: '🍿', desc: 'Aneka snack manis & gurih favorit' },
+  { id: 'money',    label: 'Money Bouquet',     icon: '💵', desc: 'Rangkaian uang estetik sesuai request' },
+  { id: 'skincare', label: 'Buket Skincare',    icon: '✨', desc: 'Rangkaian kado skincare / kosmetik' },
+  { id: 'mix',      label: 'Mix / Kombinasi',   icon: '💐', desc: 'Gabungan bunga + snack / uang / kado' },
 ];
 
 const FLOWER_OPTIONS = [
@@ -29,10 +28,10 @@ const FLOWER_OPTIONS = [
 ];
 
 const SIZE_OPTIONS = [
-  { id: 'S',  label: 'Mini (S)',         extraPrice: 0,      desc: 'Tinggi ±28 cm, manis & ringkas' },
-  { id: 'M',  label: 'Medium (M)',       extraPrice: 45000,  desc: 'Tinggi ±40 cm, ukuran favorit' },
-  { id: 'L',  label: 'Large (L)',        extraPrice: 95000,  desc: 'Tinggi ±52 cm, tampil mewah' },
-  { id: 'XL', label: 'Extra Large (XL)', extraPrice: 160000, desc: 'Tinggi ±65 cm, super spesial' },
+  { id: 'S',  label: 'Mini (S)',         desc: 'Tinggi ±28 cm, manis & ringkas' },
+  { id: 'M',  label: 'Medium (M)',       desc: 'Tinggi ±40 cm, ukuran favorit' },
+  { id: 'L',  label: 'Large (L)',        desc: 'Tinggi ±52 cm, tampil mewah' },
+  { id: 'XL', label: 'Extra Large (XL)', desc: 'Tinggi ±65 cm, super spesial' },
 ];
 
 const WRAP_COLORS = [
@@ -54,12 +53,39 @@ const RIBBON_COLORS = [
 ];
 
 const ADDON_OPTIONS = [
-  { id: 'card',    label: 'Kartu Ucapan Eksklusif', price: 0,     icon: '💌' },
-  { id: 'led',     label: 'Lampu LED Fairy Light',  price: 15000, icon: '✨' },
-  { id: 'topper',  label: 'Topper Ucapan Akrilik',  price: 20000, icon: '🏷️' },
-  { id: 'choco',   label: 'Cokelat Tambahan',       price: 25000, icon: '🍫' },
-  { id: 'doll',    label: 'Boneka Mini / Wisuda',   price: 30000, icon: '🧸' },
+  { id: 'card',   label: 'Kartu Ucapan Eksklusif', icon: '💌' },
+  { id: 'led',    label: 'Lampu LED Fairy Light',  icon: '✨' },
+  { id: 'topper', label: 'Topper Ucapan Akrilik',  icon: '🏷️' },
+  { id: 'choco',  label: 'Cokelat Tambahan',       icon: '🍫' },
+  { id: 'doll',   label: 'Boneka Mini / Wisuda',   icon: '🧸' },
 ];
+
+/** Kompres dan ubah file gambar contoh menjadi Base64 agar ringan disimpan */
+function processReferenceImage(file, maxWidth = 700, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function CustomBouquetPage() {
   const navigate = useNavigate();
@@ -71,8 +97,11 @@ export default function CustomBouquetPage() {
   const [wrapId, setWrapId] = useState('pink-pastel');
   const [ribbonId, setRibbonId] = useState('satin-pink');
   const [selectedAddonIds, setSelectedAddonIds] = useState(['card']);
+  const [budgetEstimate, setBudgetEstimate] = useState('');
   const [customRequest, setCustomRequest] = useState('');
   const [greetingCard, setGreetingCard] = useState('');
+  const [referenceImage, setReferenceImage] = useState(null);
+  const [imageError, setImageError] = useState('');
   const [quantity, setQuantity] = useState(1);
 
   const selectedType = BOUQUET_TYPES.find((t) => t.id === bouquetTypeId) || BOUQUET_TYPES[0];
@@ -82,14 +111,6 @@ export default function CustomBouquetPage() {
   const selectedAddons = ADDON_OPTIONS.filter((a) => selectedAddonIds.includes(a.id));
 
   const showFlowerPicker = bouquetTypeId === 'bunga' || bouquetTypeId === 'mix';
-
-  const addonsTotal = useMemo(
-    () => selectedAddons.reduce((sum, a) => sum + a.price, 0),
-    [selectedAddons]
-  );
-
-  const unitPrice = selectedType.basePrice + selectedSize.extraPrice + addonsTotal;
-  const totalPrice = unitPrice * quantity;
 
   function toggleFlower(flower) {
     setSelectedFlowers((prev) => {
@@ -106,6 +127,22 @@ export default function CustomBouquetPage() {
     );
   }
 
+  async function handleFileChange(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setImageError('Format file harus berupa gambar (JPG, PNG, atau WebP).');
+      return;
+    }
+    try {
+      const base64 = await processReferenceImage(file);
+      setReferenceImage(base64);
+      setImageError('');
+    } catch {
+      setImageError('Gagal memproses foto contoh. Coba pilih foto lain.');
+    }
+  }
+
   function buildCustomProduct() {
     const addonLabels = selectedAddons.map((a) => a.label);
     const flowerText = showFlowerPicker && selectedFlowers.length > 0
@@ -118,18 +155,22 @@ export default function CustomBouquetPage() {
       `Kertas: ${selectedWrap.label}`,
       `Pita: ${selectedRibbon.label}`,
       addonLabels.length > 0 ? `Tambahan: ${addonLabels.join(', ')}` : null,
+      budgetEstimate.trim() ? `Budget: ${budgetEstimate.trim()}` : null,
       customRequest.trim() ? `Request: ${customRequest.trim()}` : null,
       greetingCard.trim() ? `Kartu Ucapan: "${greetingCard.trim()}"` : null,
+      referenceImage ? 'Disertai foto contoh referensi' : null,
     ].filter(Boolean);
 
     return {
       id: `custom-${Date.now()}`,
       name: `Custom ${selectedType.label} (${selectedSize.id})`,
       category: 'Custom',
-      price: unitPrice,
+      price: 0,
       stock: 99,
-      image: null,
+      image: referenceImage || null,
+      referenceImage: referenceImage || null,
       isCustom: true,
+      needsConsultation: true,
       description: summaryParts.join(' • '),
       customDetails: {
         type: selectedType.label,
@@ -139,6 +180,7 @@ export default function CustomBouquetPage() {
         wrapColor: selectedWrap.label,
         ribbonColor: selectedRibbon.label,
         addons: addonLabels,
+        budget: budgetEstimate.trim(),
         customRequest: customRequest.trim(),
         greetingCard: greetingCard.trim(),
       },
@@ -150,7 +192,7 @@ export default function CustomBouquetPage() {
     addToCart(customProduct, quantity);
   }
 
-  function handleOrderNow() {
+  function handleConsultOrderNow() {
     const customProduct = buildCustomProduct();
     addToCart(customProduct, quantity);
     navigate(ROUTES.ORDER_FORM);
@@ -159,7 +201,7 @@ export default function CustomBouquetPage() {
   return (
     <div className="container page-section" style={{ maxWidth: '1120px' }}>
       {/* Header Halaman */}
-      <div style={{ textAlign: 'center', maxWidth: '680px', margin: '0 auto var(--space-8)' }}>
+      <div style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto var(--space-8)' }}>
         <span
           style={{
             display: 'inline-flex',
@@ -174,13 +216,13 @@ export default function CustomBouquetPage() {
             marginBottom: 'var(--space-3)',
           }}
         >
-          ✨ Desain Sesuai Keinginan Anda
+          ✨ Desain &amp; Konsultasi Bersama Admin
         </span>
         <h1 style={{ fontSize: 'var(--font-size-3xl)', marginBottom: 'var(--space-2)' }}>
           Custom Buket RIBINKKOCH
         </h1>
         <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)' }}>
-          Pilih sendiri jenis isian, ukuran, warna pembungkus, pita, hingga tambahan aksesoris sesuai selera dan anggaran Anda.
+          Tentukan konsep buket yang Anda inginkan dan unggah foto contohnya (jika ada). Harga akhir akan dikonfirmasi Admin setelah konsultasi sesuai detail &amp; ketersediaan bahan.
         </p>
       </div>
 
@@ -193,7 +235,7 @@ export default function CustomBouquetPage() {
               1. Pilih Jenis Buket
             </h2>
             <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginBottom: 'var(--space-4)' }}>
-              Tentukan konsep utama rangkaian buket Anda
+              Tentukan konsep utama rangkaian buket yang ingin Anda pesan
             </p>
             <div className="custom-option-grid">
               {BOUQUET_TYPES.map((type) => {
@@ -211,9 +253,6 @@ export default function CustomBouquetPage() {
                     </strong>
                     <span style={{ fontSize: '11px', color: 'var(--color-text-secondary)' }}>
                       {type.desc}
-                    </span>
-                    <span style={{ fontSize: 'var(--font-size-xs)', fontWeight: 700, color: 'var(--color-pink-primary)', marginTop: 'auto' }}>
-                      Mulai {formatRupiah(type.basePrice)}
                     </span>
                   </button>
                 );
@@ -268,9 +307,6 @@ export default function CustomBouquetPage() {
                   >
                     <strong style={{ fontSize: 'var(--font-size-sm)' }}>{sz.label}</strong>
                     <span style={{ fontSize: '11px', color: 'var(--color-text-secondary)' }}>{sz.desc}</span>
-                    <span style={{ fontSize: 'var(--font-size-xs)', fontWeight: 700, color: 'var(--color-pink-primary)', marginTop: 'auto' }}>
-                      {sz.extraPrice === 0 ? 'Termasuk' : `+ ${formatRupiah(sz.extraPrice)}`}
-                    </span>
                   </button>
                 );
               })}
@@ -366,13 +402,87 @@ export default function CustomBouquetPage() {
             </div>
           </section>
 
-          {/* 4. Tambahan & Permintaan Khusus */}
+          {/* 4. Upload Foto Contoh Buket (Opsional) */}
           <section className="card card-body">
             <h2 style={{ fontSize: 'var(--font-size-base)', marginBottom: 'var(--space-1)' }}>
-              4. Tambahan Aksesoris &amp; Catatan Request
+              4. Kirim Foto Contoh / Referensi Buket (Opsional)
             </h2>
             <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginBottom: 'var(--space-4)' }}>
-              Opsional — lengkapi buket dengan aksesoris dan tulis detail khusus yang Anda inginkan
+              Punya gambar contoh bunga atau model buket yang diinginkan? Unggah di sini agar Admin bisa melihat referensinya langsung.
+            </p>
+
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 'var(--space-4)',
+                flexWrap: 'wrap',
+                padding: 'var(--space-4)',
+                border: '1.5px dashed var(--color-border)',
+                borderRadius: 'var(--radius-md)',
+                background: 'var(--color-bg)',
+              }}
+            >
+              <div
+                style={{
+                  width: '88px',
+                  height: '88px',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--color-pink-soft)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  overflow: 'hidden',
+                  border: '1px solid var(--color-border)',
+                  flexShrink: 0,
+                }}
+              >
+                {referenceImage ? (
+                  <img
+                    src={referenceImage}
+                    alt="Foto contoh buket"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                ) : (
+                  <span style={{ fontSize: '2rem' }} aria-hidden="true">📷</span>
+                )}
+              </div>
+
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+                  <input
+                    type="file"
+                    id="custom-ref-photo"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleFileChange}
+                    style={{ fontSize: 'var(--font-size-xs)', maxWidth: '100%' }}
+                  />
+                  {referenceImage && (
+                    <button
+                      type="button"
+                      onClick={() => setReferenceImage(null)}
+                      className="btn btn-secondary btn-sm"
+                      style={{ fontSize: '11px', padding: '4px 10px', minHeight: '30px' }}
+                    >
+                      🗑️ Hapus Foto
+                    </button>
+                  )}
+                </div>
+                <p style={{ fontSize: '11px', color: 'var(--color-text-secondary)', marginTop: 'var(--space-1)' }}>
+                  Format JPG, PNG, atau WebP. Foto akan otomatis dikirim ke Admin bersama pengajuan Anda.
+                </p>
+                {imageError && <span className="form-error">⚠️ {imageError}</span>}
+              </div>
+            </div>
+          </section>
+
+          {/* 5. Tambahan, Budget & Permintaan Khusus */}
+          <section className="card card-body">
+            <h2 style={{ fontSize: 'var(--font-size-base)', marginBottom: 'var(--space-1)' }}>
+              5. Tambahan Aksesoris, Budget &amp; Catatan Request
+            </h2>
+            <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginBottom: 'var(--space-4)' }}>
+              Opsional — lengkapi detail agar Admin bisa menyiapkan estimasi terbaik
             </p>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 'var(--space-2)', marginBottom: 'var(--space-5)' }}>
@@ -384,8 +494,7 @@ export default function CustomBouquetPage() {
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 'var(--space-2)',
+                      gap: '8px',
                       padding: 'var(--space-3)',
                       borderRadius: 'var(--radius-md)',
                       border: checked ? '1.5px solid var(--color-pink-primary)' : '1px solid var(--color-border)',
@@ -394,21 +503,30 @@ export default function CustomBouquetPage() {
                       fontSize: 'var(--font-size-xs)',
                     }}
                   >
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleAddon(addon.id)}
-                        style={{ accentColor: 'var(--color-pink-primary)' }}
-                      />
-                      <span>{addon.icon} {addon.label}</span>
-                    </span>
-                    <strong style={{ color: addon.price === 0 ? 'var(--color-success)' : 'var(--color-pink-primary)', whiteSpace: 'nowrap' }}>
-                      {addon.price === 0 ? 'Gratis' : `+${formatRupiah(addon.price)}`}
-                    </strong>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleAddon(addon.id)}
+                      style={{ accentColor: 'var(--color-pink-primary)' }}
+                    />
+                    <span>{addon.icon} {addon.label}</span>
                   </label>
                 );
               })}
+            </div>
+
+            <div className="form-group" style={{ marginBottom: 'var(--space-4)' }}>
+              <label className="form-label" htmlFor="custom-budget-field">
+                Perkiraan Budget / Anggaran (Opsional)
+              </label>
+              <input
+                id="custom-budget-field"
+                type="text"
+                className="form-input"
+                placeholder="Contoh: Rp 150.000 - Rp 200.000 atau Fleksibel tanya Admin"
+                value={budgetEstimate}
+                onChange={(e) => setBudgetEstimate(e.target.value)}
+              />
             </div>
 
             <div className="form-group" style={{ marginBottom: 'var(--space-4)' }}>
@@ -424,7 +542,7 @@ export default function CustomBouquetPage() {
                     ? 'Contoh: Pakai pecahan Rp 50.000 x 10 lembar model kipas, warna dominan hitam-gold...'
                     : bouquetTypeId === 'snack'
                     ? 'Contoh: Isi Pocky stroberi, Silverqueen, Beng-beng, warna wrapping pink muda...'
-                    : 'Contoh: Dominasi bunga pink lembut, banyak baby breath, bentuk bulat rapi...'
+                    : 'Contoh: Dominasi bunga pink lembut, banyak baby breath, bentuk bulat rapi seperti foto contoh...'
                 }
                 value={customRequest}
                 onChange={(e) => setCustomRequest(e.target.value)}
@@ -433,7 +551,7 @@ export default function CustomBouquetPage() {
 
             <div className="form-group">
               <label className="form-label" htmlFor="custom-greeting-field">
-                Teks Kartu Ucapan (Gratis)
+                Teks Kartu Ucapan (Opsional)
               </label>
               <input
                 id="custom-greeting-field"
@@ -447,7 +565,7 @@ export default function CustomBouquetPage() {
           </section>
         </div>
 
-        {/* Kolom Kanan: Live Preview & Ringkasan */}
+        {/* Kolom Kanan: Live Preview & Konsultasi Admin */}
         <aside
           className="card card-body custom-preview-card"
           style={{
@@ -456,53 +574,83 @@ export default function CustomBouquetPage() {
           }}
         >
           <h2 style={{ fontSize: 'var(--font-size-lg)', marginBottom: 'var(--space-4)', paddingBottom: 'var(--space-2)', borderBottom: '1px solid var(--color-border)' }}>
-            Preview Buket Custom Anda
+            Ringkasan Pengajuan Custom
           </h2>
 
-          {/* Visual Preview Card */}
+          {/* Visual Preview / Foto Contoh */}
           <div
             style={{
               background: `linear-gradient(145deg, ${selectedWrap.hex} 0%, #FFFFFF 100%)`,
               border: `2px solid ${selectedWrap.border}`,
               borderRadius: 'var(--radius-lg)',
-              padding: 'var(--space-6)',
+              padding: referenceImage ? 0 : 'var(--space-6)',
               textAlign: 'center',
               marginBottom: 'var(--space-5)',
               position: 'relative',
+              overflow: 'hidden',
+              minHeight: referenceImage ? '190px' : 'auto',
             }}
           >
-            <div style={{ fontSize: '4rem', lineHeight: 1.1, marginBottom: 'var(--space-2)' }} aria-hidden="true">
-              {selectedType.icon}
-            </div>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '4px 12px',
-                borderRadius: 'var(--radius-full)',
-                background: 'rgba(255, 255, 255, 0.92)',
-                fontSize: 'var(--font-size-xs)',
-                fontWeight: 600,
-                color: 'var(--color-text-primary)',
-                boxShadow: 'var(--shadow-xs)',
-              }}
-            >
-              <span
-                style={{
-                  width: '10px',
-                  height: '10px',
-                  borderRadius: '50%',
-                  background: selectedRibbon.hex,
-                  border: '1px solid var(--color-border)',
-                }}
-              />
-              Pita {selectedRibbon.label} • {selectedSize.label}
-            </div>
+            {referenceImage ? (
+              <>
+                <img
+                  src={referenceImage}
+                  alt="Contoh referensi buket"
+                  style={{ width: '100%', maxHeight: '240px', objectFit: 'cover' }}
+                />
+                <span
+                  style={{
+                    position: 'absolute',
+                    bottom: '10px',
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    padding: '4px 12px',
+                    borderRadius: 'var(--radius-full)',
+                    background: 'rgba(255, 255, 255, 0.92)',
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  📷 Foto Contoh Terlampir
+                </span>
+              </>
+            ) : (
+              <>
+                <div style={{ fontSize: '4rem', lineHeight: 1.1, marginBottom: 'var(--space-2)' }} aria-hidden="true">
+                  {selectedType.icon}
+                </div>
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '4px 12px',
+                    borderRadius: 'var(--radius-full)',
+                    background: 'rgba(255, 255, 255, 0.92)',
+                    fontSize: 'var(--font-size-xs)',
+                    fontWeight: 600,
+                    color: 'var(--color-text-primary)',
+                    boxShadow: 'var(--shadow-xs)',
+                  }}
+                >
+                  <span
+                    style={{
+                      width: '10px',
+                      height: '10px',
+                      borderRadius: '50%',
+                      background: selectedRibbon.hex,
+                      border: '1px solid var(--color-border)',
+                    }}
+                  />
+                  Pita {selectedRibbon.label} • {selectedSize.label}
+                </div>
+              </>
+            )}
           </div>
 
           {/* Rincian Pilihan */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', fontSize: 'var(--font-size-xs)', marginBottom: 'var(--space-5)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', fontSize: 'var(--font-size-xs)', marginBottom: 'var(--space-4)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-2)' }}>
               <span style={{ color: 'var(--color-text-secondary)' }}>Jenis Buket:</span>
               <strong style={{ textAlign: 'right' }}>{selectedType.label}</strong>
@@ -529,6 +677,12 @@ export default function CustomBouquetPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-2)' }}>
                 <span style={{ color: 'var(--color-text-secondary)' }}>Tambahan:</span>
                 <strong style={{ textAlign: 'right' }}>{selectedAddons.map((a) => a.label).join(', ')}</strong>
+              </div>
+            )}
+            {budgetEstimate.trim() && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-2)' }}>
+                <span style={{ color: 'var(--color-text-secondary)' }}>Budget:</span>
+                <strong style={{ textAlign: 'right' }}>{budgetEstimate.trim()}</strong>
               </div>
             )}
           </div>
@@ -559,17 +713,23 @@ export default function CustomBouquetPage() {
             </div>
           </div>
 
-          {/* Harga */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-5)' }}>
-            <div>
-              <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
-                Harga Satuan: {formatRupiah(unitPrice)}
-              </div>
-              <strong style={{ fontSize: 'var(--font-size-base)' }}>Estimasi Total:</strong>
+          {/* Info Harga Konsultasi Admin */}
+          <div
+            style={{
+              background: 'var(--color-yellow-soft)',
+              border: '1px solid var(--color-yellow-primary)',
+              borderRadius: 'var(--radius-md)',
+              padding: 'var(--space-3) var(--space-4)',
+              marginBottom: 'var(--space-5)',
+              fontSize: 'var(--font-size-xs)',
+              color: 'var(--color-warning)',
+              lineHeight: 'var(--line-height-relaxed)',
+            }}
+          >
+            💬 <strong>Harga Ditentukan Setelah Konsultasi Admin</strong>
+            <div style={{ marginTop: '2px', color: 'var(--color-text-secondary)' }}>
+              Ajukan desain Anda terlebih dahulu, lalu Admin akan menghubungi Anda &amp; menginput rincian harga kesepakatan pada status pesanan Anda.
             </div>
-            <strong style={{ fontSize: 'var(--font-size-2xl)', color: 'var(--color-pink-primary)' }}>
-              {formatRupiah(totalPrice)}
-            </strong>
           </div>
 
           {/* Tombol Aksi */}
@@ -579,9 +739,9 @@ export default function CustomBouquetPage() {
               id="btn-custom-order-now"
               className="btn btn-primary btn-lg"
               style={{ width: '100%' }}
-              onClick={handleOrderNow}
+              onClick={handleConsultOrderNow}
             >
-              🌸 Pesan Buket Custom Ini
+              📩 Ajukan Custom &amp; Konsul Admin
             </button>
             <button
               type="button"
@@ -590,7 +750,7 @@ export default function CustomBouquetPage() {
               style={{ width: '100%' }}
               onClick={handleAddToCart}
             >
-              🛒 Tambah ke Keranjang
+              🛒 Simpan ke Keranjang
             </button>
           </div>
         </aside>

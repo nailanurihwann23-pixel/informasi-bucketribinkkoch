@@ -40,6 +40,9 @@ export default function OrderFormPage() {
   const [copied, setCopied] = useState(false);
 
   const hasCartItems = cartItems && cartItems.length > 0;
+  const hasCustomConsultation = hasCartItems && cartItems.some(
+    (it) => it.product.needsConsultation || (it.product.isCustom && it.product.price === 0)
+  );
 
   // Muat daftar produk
   useEffect(() => {
@@ -158,8 +161,10 @@ export default function OrderFormPage() {
             ...(it.product.isCustom
               ? {
                   isCustom: true,
+                  needsConsultation: Boolean(it.product.needsConsultation || it.product.price === 0),
                   customDescription: it.product.description || '',
                   customDetails: it.product.customDetails || null,
+                  referenceImage: it.product.referenceImage || it.product.image || null,
                 }
               : {}),
           }))
@@ -180,6 +185,7 @@ export default function OrderFormPage() {
         address: formData.address.trim(),
         note: formData.note.trim(),
         total: calculatedTotal,
+        needsConsultation: hasCustomConsultation,
         items: itemsPayload,
       };
 
@@ -212,10 +218,12 @@ export default function OrderFormPage() {
             🎉
           </div>
           <h1 style={{ fontSize: 'var(--font-size-2xl)', color: 'var(--color-success)', marginBottom: 'var(--space-2)' }}>
-            Pesanan Berhasil Dibuat!
+            {orderSuccess.needsConsultation ? 'Pengajuan Custom Buket Terkirim!' : 'Pesanan Berhasil Dibuat!'}
           </h1>
           <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)', marginBottom: 'var(--space-6)' }}>
-            Terima kasih telah memesan di RIBINKKOCH. Simpan kode pesanan berikut untuk memantau status pengerjaan buket Anda.
+            {orderSuccess.needsConsultation
+              ? 'Terima kasih! Pengajuan custom buket & foto referensi Anda telah masuk. Admin akan menghubungi nomor WhatsApp Anda untuk konsultasi & konfirmasi harga.'
+              : 'Terima kasih telah memesan di RIBINKKOCH. Simpan kode pesanan berikut untuk memantau status pengerjaan buket Anda.'}
           </p>
 
           {/* Kotak Kode Pesanan */}
@@ -281,16 +289,29 @@ export default function OrderFormPage() {
                 Buket yang Dipesan ({orderSuccess.items.length} Macam):
               </div>
               {orderSuccess.items.map((it, idx) => (
-                <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', padding: '2px 0' }}>
-                  <span>🌸 {it.productNameSnapshot} <strong>x{it.quantity}</strong></span>
-                  <span>{formatRupiah(it.subtotal)}</span>
+                <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-2)', padding: '2px 0' }}>
+                  <span>
+                    🌸 {it.productNameSnapshot} <strong>x{it.quantity}</strong>
+                    {it.customDescription && (
+                      <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)' }}>{it.customDescription}</div>
+                    )}
+                  </span>
+                  <span style={{ whiteSpace: 'nowrap' }}>
+                    {it.needsConsultation || (it.isCustom && it.subtotal === 0) ? 'Konsul Admin' : formatRupiah(it.subtotal)}
+                  </span>
                 </div>
               ))}
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed var(--color-border)', paddingTop: '6px' }}>
               <span style={{ color: 'var(--color-text-secondary)' }}>Total Biaya:</span>
-              <strong style={{ color: 'var(--color-pink-primary)' }}>{formatRupiah(orderSuccess.total)}</strong>
+              <strong style={{ color: 'var(--color-pink-primary)' }}>
+                {orderSuccess.needsConsultation || (orderSuccess.total === 0 && orderSuccess.items?.some((i) => i.isCustom))
+                  ? orderSuccess.total > 0
+                    ? `${formatRupiah(orderSuccess.total)} + Custom (Konsul Admin)`
+                    : 'Menunggu Konsultasi Admin'
+                  : formatRupiah(orderSuccess.total)}
+              </strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: 'var(--color-text-secondary)' }}>Alamat:</span>
@@ -428,39 +449,52 @@ export default function OrderFormPage() {
 
             {hasCartItems ? (
               <div style={{ marginBottom: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                {cartItems.map(({ product, quantity }) => (
-                  <div
-                    key={product.id}
-                    style={{
-                      padding: 'var(--space-3)',
-                      background: 'var(--color-bg)',
-                      borderRadius: 'var(--radius-md)',
-                      border: '1px solid var(--color-border)',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'flex-start',
-                      gap: 'var(--space-3)',
-                      fontSize: 'var(--font-size-xs)',
-                    }}
-                  >
-                    <div>
-                      <strong style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)' }}>
-                        {product.name}
-                      </strong>
-                      {product.isCustom && product.description && (
-                        <div style={{ color: 'var(--color-text-secondary)', marginTop: '2px', lineHeight: 1.4 }}>
-                          {product.description}
+                {cartItems.map(({ product, quantity }) => {
+                  const isConsult = product.needsConsultation || (product.isCustom && product.price === 0);
+                  const photoSrc = product.referenceImage || product.image;
+                  return (
+                    <div
+                      key={product.id}
+                      style={{
+                        padding: 'var(--space-3)',
+                        background: 'var(--color-bg)',
+                        borderRadius: 'var(--radius-md)',
+                        border: '1px solid var(--color-border)',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'flex-start',
+                        gap: 'var(--space-3)',
+                        fontSize: 'var(--font-size-xs)',
+                      }}
+                    >
+                      <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'flex-start' }}>
+                        {photoSrc && (
+                          <img
+                            src={photoSrc}
+                            alt={product.name}
+                            style={{ width: '48px', height: '48px', borderRadius: 'var(--radius-sm)', objectFit: 'cover', flexShrink: 0 }}
+                          />
+                        )}
+                        <div>
+                          <strong style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)' }}>
+                            {product.name}
+                          </strong>
+                          {product.isCustom && product.description && (
+                            <div style={{ color: 'var(--color-text-secondary)', marginTop: '2px', lineHeight: 1.4 }}>
+                              {product.description}
+                            </div>
+                          )}
+                          <div style={{ color: 'var(--color-text-secondary)', marginTop: '2px' }}>
+                            {quantity} buket × {isConsult ? 'Konsultasi Admin' : formatRupiah(product.price)}
+                          </div>
                         </div>
-                      )}
-                      <div style={{ color: 'var(--color-text-secondary)', marginTop: '2px' }}>
-                        {quantity} buket × {formatRupiah(product.price)}
                       </div>
+                      <strong style={{ color: 'var(--color-pink-primary)', whiteSpace: 'nowrap' }}>
+                        {isConsult ? 'Konsul Admin' : formatRupiah(product.price * quantity)}
+                      </strong>
                     </div>
-                    <strong style={{ color: 'var(--color-pink-primary)', whiteSpace: 'nowrap' }}>
-                      {formatRupiah(product.price * quantity)}
-                    </strong>
-                  </div>
-                ))}
+                  );
+                })}
                 <div style={{ textAlign: 'right', marginTop: 'var(--space-1)' }}>
                   <Link to={ROUTES.CART} style={{ fontSize: 'var(--font-size-xs)' }}>
                     ✏️ Ubah Isi Keranjang
@@ -562,14 +596,19 @@ export default function OrderFormPage() {
 
             {hasCartItems ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-                {cartItems.map(({ product, quantity }) => (
-                  <div key={product.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--space-2)', fontSize: 'var(--font-size-xs)' }}>
-                    <span style={{ color: 'var(--color-text-primary)', fontWeight: 'var(--font-weight-medium)' }}>
-                      {product.name} <span style={{ color: 'var(--color-text-secondary)' }}>({quantity}x)</span>
-                    </span>
-                    <span style={{ whiteSpace: 'nowrap' }}>{formatRupiah(product.price * quantity)}</span>
-                  </div>
-                ))}
+                {cartItems.map(({ product, quantity }) => {
+                  const isConsult = product.needsConsultation || (product.isCustom && product.price === 0);
+                  return (
+                    <div key={product.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--space-2)', fontSize: 'var(--font-size-xs)' }}>
+                      <span style={{ color: 'var(--color-text-primary)', fontWeight: 'var(--font-weight-medium)' }}>
+                        {product.name} <span style={{ color: 'var(--color-text-secondary)' }}>({quantity}x)</span>
+                      </span>
+                      <span style={{ whiteSpace: 'nowrap' }}>
+                        {isConsult ? 'Konsul Admin' : formatRupiah(product.price * quantity)}
+                      </span>
+                    </div>
+                  );
+                })}
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
                   <span>Kartu Ucapan:</span>
@@ -578,12 +617,16 @@ export default function OrderFormPage() {
 
                 <hr style={{ border: 'none', borderTop: '1px dashed var(--color-border)', margin: 'var(--space-2) 0' }} />
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
                   <span style={{ fontWeight: 'var(--font-weight-bold)', fontSize: 'var(--font-size-base)' }}>
                     Estimasi Total:
                   </span>
-                  <span style={{ fontWeight: 'var(--font-weight-bold)', fontSize: 'var(--font-size-xl)', color: 'var(--color-pink-primary)' }}>
-                    {formatRupiah(calculatedTotal)}
+                  <span style={{ fontWeight: 'var(--font-weight-bold)', fontSize: hasCustomConsultation ? 'var(--font-size-sm)' : 'var(--font-size-xl)', color: 'var(--color-pink-primary)', textAlign: 'right' }}>
+                    {hasCustomConsultation
+                      ? calculatedTotal > 0
+                        ? `${formatRupiah(calculatedTotal)} + Custom (Konsul Admin)`
+                        : 'Menunggu Konsultasi Admin'
+                      : formatRupiah(calculatedTotal)}
                   </span>
                 </div>
               </div>

@@ -106,7 +106,7 @@ app.get('/api/orders/:id', (req, res) => {
 
 // POST /api/orders — buat pesanan baru
 app.post('/api/orders', (req, res) => {
-  const { customerName, phone, address, note, items, userId } = req.body;
+  const { customerName, phone, address, note, items, userId, needsConsultation } = req.body;
   if (!customerName || !phone || !items?.length) {
     return res.status(400).json({ error: 'customerName, phone, dan items wajib diisi.' });
   }
@@ -124,6 +124,8 @@ app.post('/api/orders', (req, res) => {
     note:    note    || '',
     total,
     status:  'Menunggu Konfirmasi',
+    needsConsultation: Boolean(needsConsultation),
+    adminNote: '',
     userId:  userId || null,
     items,
     createdAt: now,
@@ -134,17 +136,27 @@ app.post('/api/orders', (req, res) => {
   res.status(201).json(newOrder);
 });
 
-// PATCH /api/orders/:id/status — update status
+// PATCH /api/orders/:id/status — update status (+ harga & catatan admin untuk custom buket)
 app.patch('/api/orders/:id/status', (req, res) => {
   const VALID = ['Menunggu Konfirmasi', 'Diproses', 'Selesai', 'Dibatalkan'];
-  const { status } = req.body;
+  const { status, total, adminNote } = req.body;
   if (!VALID.includes(status)) return res.status(400).json({ error: `Status tidak valid: "${status}".` });
 
   const orders = db.getOrders();
   const idx    = orders.findIndex((o) => o.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: `Pesanan "${req.params.id}" tidak ditemukan.` });
 
-  orders[idx] = { ...orders[idx], status, updatedAt: new Date().toISOString() };
+  const parsedTotal = total !== undefined && total !== '' && !isNaN(Number(total))
+    ? Math.max(0, Number(total))
+    : orders[idx].total;
+
+  orders[idx] = {
+    ...orders[idx],
+    status,
+    total: parsedTotal,
+    ...(adminNote !== undefined ? { adminNote: String(adminNote) } : {}),
+    updatedAt: new Date().toISOString(),
+  };
   db.saveOrders(orders);
   res.json(orders[idx]);
 });

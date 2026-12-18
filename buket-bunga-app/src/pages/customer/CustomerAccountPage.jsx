@@ -14,7 +14,7 @@ import { changePassword } from '../../services/mockService.js';
 
 
 
-  export default function CustomerAccountPage() {
+export default function CustomerAccountPage() {
   const { user, isAdmin, logout, loading } = useAuth();
   // Password change state
   const [oldPwd, setOldPwd] = useState('');
@@ -349,10 +349,20 @@ import { changePassword } from '../../services/mockService.js';
                           </div>
                         )}
                       </span>
-                      <span>{formatRupiah(item.subtotal)}</span>
+                      <span style={{ whiteSpace: 'nowrap' }}>
+                        {item.needsConsultation || (item.isCustom && item.subtotal === 0)
+                          ? 'Konsul Admin'
+                          : formatRupiah(item.subtotal)}
+                      </span>
                     </div>
                   ))}
                 </div>
+
+                {order.adminNote && (
+                  <div style={{ marginBottom: 'var(--space-3)', padding: 'var(--space-2) var(--space-3)', background: 'var(--color-yellow-soft)', borderRadius: 'var(--radius-sm)', fontSize: 'var(--font-size-xs)' }}>
+                    <strong>💬 Balasan Admin:</strong> {order.adminNote}
+                  </div>
+                )}
 
                 {/* Footer Total */}
                 <div
@@ -360,6 +370,8 @@ import { changePassword } from '../../services/mockService.js';
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: 'var(--space-2)',
                     borderTop: '1px dashed var(--color-border)',
                     paddingTop: 'var(--space-3)',
                   }}
@@ -367,8 +379,10 @@ import { changePassword } from '../../services/mockService.js';
                   <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
                     Total Pembayaran:
                   </span>
-                  <strong style={{ fontSize: 'var(--font-size-lg)', color: 'var(--color-pink-primary)' }}>
-                    {formatRupiah(order.total)}
+                  <strong style={{ fontSize: order.total === 0 && (order.needsConsultation || order.items?.some((i) => i.isCustom)) ? 'var(--font-size-sm)' : 'var(--font-size-lg)', color: 'var(--color-pink-primary)' }}>
+                    {order.total === 0 && (order.needsConsultation || order.items?.some((i) => i.isCustom))
+                      ? 'Menunggu Konfirmasi Harga Admin'
+                      : formatRupiah(order.total)}
                   </strong>
                 </div>
               </div>

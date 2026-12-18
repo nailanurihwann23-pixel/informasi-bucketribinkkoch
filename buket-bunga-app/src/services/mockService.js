@@ -224,7 +224,7 @@ export async function getOrderById(id) {
 
 export async function createOrder(data) {
   if (await shouldUseStaticMode()) {
-    const { customerName, phone, address, note, items, userId } = data || {};
+    const { customerName, phone, address, note, items, userId, needsConsultation } = data || {};
     if (!customerName || !phone || !items?.length) {
       throw new Error('customerName, phone, dan items wajib diisi.');
     }
@@ -240,6 +240,8 @@ export async function createOrder(data) {
       note:    note || '',
       total,
       status:  ORDER_STATUS.PENDING,
+      needsConsultation: Boolean(needsConsultation),
+      adminNote: '',
       userId:  userId || null,
       items,
       createdAt: now,
@@ -252,18 +254,31 @@ export async function createOrder(data) {
   return apiFetch('/orders', { method: 'POST', body: JSON.stringify(data) });
 }
 
-export async function updateOrderStatus(id, status) {
+export async function updateOrderStatus(id, status, extra = {}) {
+  const { total, adminNote } = extra || {};
   if (await shouldUseStaticMode()) {
     const VALID = Object.values(ORDER_STATUS);
     if (!VALID.includes(status)) throw new Error(`Status tidak valid: "${status}".`);
     const orders = [...(await loadCollection('orders'))];
     const idx = orders.findIndex((o) => o.id === id);
     if (idx === -1) throw new Error(`Pesanan "${id}" tidak ditemukan.`);
-    orders[idx] = { ...orders[idx], status, updatedAt: new Date().toISOString() };
+    const parsedTotal = total !== undefined && total !== '' && !isNaN(Number(total))
+      ? Math.max(0, Number(total))
+      : orders[idx].total;
+    orders[idx] = {
+      ...orders[idx],
+      status,
+      total: parsedTotal,
+      ...(adminNote !== undefined ? { adminNote: String(adminNote) } : {}),
+      updatedAt: new Date().toISOString(),
+    };
     saveCollection('orders', orders);
     return orders[idx];
   }
-  return apiFetch(`/orders/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+  return apiFetch(`/orders/${id}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status, total, adminNote }),
+  });
 }
 
 export async function checkOrderStatus(orderId, phone) {

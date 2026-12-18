@@ -14,9 +14,9 @@ import LoadingSpinner from '../../components/ui/LoadingSpinner.jsx';
 import ErrorState from '../../components/ui/ErrorState.jsx';
 
 const STATUS_STEPS = [
-  { key: ORDER_STATUS.PENDING,    label: 'Menunggu Konfirmasi', icon: '⏳' },
-  { key: ORDER_STATUS.PROCESSING, label: 'Sedang Dirangkai',     icon: '✂️' },
-  { key: ORDER_STATUS.DONE,       label: 'Selesai / Terkirim',  icon: '🌸' },
+  { key: ORDER_STATUS.PENDING, label: 'Menunggu Konfirmasi', icon: '⏳' },
+  { key: ORDER_STATUS.PROCESSING, label: 'Sedang Dirangkai', icon: '✂️' },
+  { key: ORDER_STATUS.DONE, label: 'Selesai / Terkirim', icon: '🌸' },
 ];
 
 export default function OrderStatusPage() {
@@ -182,13 +182,12 @@ export default function OrderStatusPage() {
                 </span>
               ) : (
                 <span
-                  className={`badge ${
-                    orderResult.status === ORDER_STATUS.DONE
-                      ? 'badge-success'
-                      : orderResult.status === ORDER_STATUS.PROCESSING
+                  className={`badge ${orderResult.status === ORDER_STATUS.DONE
+                    ? 'badge-success'
+                    : orderResult.status === ORDER_STATUS.PROCESSING
                       ? 'badge-primary'
                       : 'badge-warning'
-                  }`}
+                    }`}
                   style={{ fontSize: 'var(--font-size-sm)', padding: '6px 14px' }}
                 >
                   {orderResult.status}
@@ -245,9 +244,7 @@ export default function OrderStatusPage() {
                   key={index}
                   style={{
                     display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
+                    flexDirection: 'column',
                     gap: 'var(--space-2)',
                     padding: 'var(--space-3) var(--space-4)',
                     background: 'var(--color-bg)',
@@ -255,20 +252,33 @@ export default function OrderStatusPage() {
                     fontSize: 'var(--font-size-sm)',
                   }}
                 >
-                  <div>
-                    <strong>{item.productNameSnapshot}</strong>
-                    {item.customDescription && (
-                      <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
-                        {item.customDescription}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+                    <div>
+                      <strong>{item.productNameSnapshot}</strong>
+                      {item.customDescription && (
+                        <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
+                          {item.customDescription}
+                        </div>
+                      )}
+                      <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
+                        {item.needsConsultation || (item.isCustom && item.unitPriceSnapshot === 0)
+                          ? `${item.quantity} buket • Harga via Konsultasi Admin`
+                          : `${item.quantity} buket x ${formatRupiah(item.unitPriceSnapshot)}`}
                       </div>
-                    )}
-                    <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
-                      {item.quantity} buket x {formatRupiah(item.unitPriceSnapshot)}
                     </div>
+                    <strong style={{ color: 'var(--color-pink-primary)' }}>
+                      {item.needsConsultation || (item.isCustom && item.subtotal === 0)
+                        ? 'Konsultasi Admin'
+                        : formatRupiah(item.subtotal)}
+                    </strong>
                   </div>
-                  <strong style={{ color: 'var(--color-pink-primary)' }}>
-                    {formatRupiah(item.subtotal)}
-                  </strong>
+                  {item.referenceImage && (
+                    <img
+                      src={item.referenceImage}
+                      alt="Foto contoh referensi buket"
+                      style={{ width: '100%', maxHeight: '200px', objectFit: 'contain', borderRadius: 'var(--radius-sm)', background: 'var(--color-white)' }}
+                    />
+                  )}
                 </div>
               ))}
             </div>
@@ -284,9 +294,20 @@ export default function OrderStatusPage() {
               </div>
               <div>
                 <span style={{ color: 'var(--color-text-secondary)', display: 'block', marginBottom: '2px' }}>Total Pembayaran:</span>
-                <strong style={{ fontSize: 'var(--font-size-base)', color: 'var(--color-pink-primary)' }}>{formatRupiah(orderResult.total)}</strong>
+                <strong style={{ fontSize: 'var(--font-size-base)', color: 'var(--color-pink-primary)' }}>
+                  {orderResult.total === 0 && (orderResult.needsConsultation || orderResult.items?.some((i) => i.isCustom))
+                    ? 'Menunggu Konfirmasi Admin'
+                    : formatRupiah(orderResult.total)}
+                </strong>
               </div>
             </div>
+
+            {orderResult.adminNote && (
+              <div style={{ marginTop: 'var(--space-4)', padding: 'var(--space-3) var(--space-4)', background: 'var(--color-yellow-soft)', border: '1px solid var(--color-yellow-primary)', borderRadius: 'var(--radius-md)', fontSize: 'var(--font-size-xs)' }}>
+                <strong>💬 Catatan Konsultasi Admin:</strong>
+                <p style={{ marginTop: '2px' }}>{orderResult.adminNote}</p>
+              </div>
+            )}
 
             {orderResult.note && (
               <div style={{ marginTop: 'var(--space-4)', padding: 'var(--space-3) var(--space-4)', background: 'var(--color-pink-soft)', borderRadius: 'var(--radius-md)', fontSize: 'var(--font-size-xs)' }}>

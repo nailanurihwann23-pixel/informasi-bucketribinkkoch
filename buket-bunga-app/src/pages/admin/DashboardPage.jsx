@@ -21,10 +21,12 @@ export default function DashboardPage() {
 
   useEffect(() => {
     let isMounted = true;
-    async function loadDashboardData() {
+    async function loadDashboardData(silent = false) {
       try {
-        setLoading(true);
-        setError(null);
+        if (!silent) {
+          setLoading(true);
+          setError(null);
+        }
         const [report, orders, products] = await Promise.all([
           getReportSummary(),
           getOrders(),
@@ -44,15 +46,21 @@ export default function DashboardPage() {
           setLowStockProducts(lowStock);
         }
       } catch (err) {
-        if (isMounted) setError(err.message || 'Gagal memuat ringkasan dashboard.');
+        if (isMounted && !silent) setError(err.message || 'Gagal memuat ringkasan dashboard.');
       } finally {
-        if (isMounted) setLoading(false);
+        if (isMounted && !silent) setLoading(false);
       }
     }
 
-    loadDashboardData();
+    loadDashboardData(false);
+    const handleFocus = () => loadDashboardData(true);
+    window.addEventListener('focus', handleFocus);
+    const interval = setInterval(() => loadDashboardData(true), 5000);
+
     return () => {
       isMounted = false;
+      window.removeEventListener('focus', handleFocus);
+      clearInterval(interval);
     };
   }, []);
 

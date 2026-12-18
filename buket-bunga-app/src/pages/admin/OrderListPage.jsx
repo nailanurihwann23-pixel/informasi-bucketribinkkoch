@@ -35,10 +35,12 @@ export default function OrderListPage() {
 
   useEffect(() => {
     let isMounted = true;
-    async function loadData() {
+    async function loadData(silent = false) {
       try {
-        setLoading(true);
-        setError(null);
+        if (!silent) {
+          setLoading(true);
+          setError(null);
+        }
         const data = await getOrders();
         if (isMounted) {
           // Urutkan dari pesanan terbaru
@@ -47,8 +49,8 @@ export default function OrderListPage() {
           );
           setOrders(sorted);
 
-          // Jika ada orderId dari URL params, buka modal pesanan tersebut
-          if (paramOrderId) {
+          // Jika ada orderId dari URL params, buka modal pesanan tersebut (hanya saat load awal)
+          if (!silent && paramOrderId) {
             const found = sorted.find((o) => o.id === paramOrderId);
             if (found) {
               setSelectedOrder(found);
@@ -59,14 +61,21 @@ export default function OrderListPage() {
           }
         }
       } catch (err) {
-        if (isMounted) setError(err.message || 'Gagal memuat daftar pesanan.');
+        if (isMounted && !silent) setError(err.message || 'Gagal memuat daftar pesanan.');
       } finally {
-        if (isMounted) setLoading(false);
+        if (isMounted && !silent) setLoading(false);
       }
     }
-    loadData();
+    loadData(false);
+
+    const handleFocus = () => loadData(true);
+    window.addEventListener('focus', handleFocus);
+    const interval = setInterval(() => loadData(true), 5000);
+
     return () => {
       isMounted = false;
+      window.removeEventListener('focus', handleFocus);
+      clearInterval(interval);
     };
   }, [paramOrderId]);
 

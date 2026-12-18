@@ -360,6 +360,7 @@ export default function OrderFormPage() {
         <div className="order-form-grid">
           {/* Formulir Input */}
           <form
+            id="order-checkout-form"
             onSubmit={handleSubmit}
             className="card card-body"
             noValidate
@@ -629,6 +630,16 @@ export default function OrderFormPage() {
                       : formatRupiah(calculatedTotal)}
                   </span>
                 </div>
+
+                <button
+                  type="submit"
+                  form="order-checkout-form"
+                  className="btn btn-primary"
+                  style={{ width: '100%', marginTop: 'var(--space-2)' }}
+                  disabled={submitting}
+                >
+                  {submitting ? '⏳ Memproses Pesanan...' : '🌸 Kirim & Konfirmasi Pesanan'}
+                </button>
               </div>
             ) : selectedProduct ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>

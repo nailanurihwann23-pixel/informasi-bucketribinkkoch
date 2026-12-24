@@ -263,6 +263,40 @@ app.patch('/api/auth/change-password', (req, res) => {
   res.json({ success: true });
 });
 
+// POST /api/auth/reset-password — lupa kata sandi (verifikasi username/email + nomor HP terdaftar)
+app.post('/api/auth/reset-password', (req, res) => {
+  const { identifier, phone, newPassword, role } = req.body || {};
+  if (!identifier || !phone || !newPassword) {
+    return res.status(400).json({ error: 'Username/Email, nomor WhatsApp/HP, dan kata sandi baru wajib diisi.' });
+  }
+  if (String(newPassword).length < 6) {
+    return res.status(400).json({ error: 'Kata sandi baru minimal 6 karakter.' });
+  }
+
+  const trimmedId  = String(identifier).trim().toLowerCase();
+  const cleanPhone = String(phone).replace(/\D/g, '');
+  const users      = db.getUsers();
+  const idx        = users.findIndex((u) => {
+    const matchId =
+      u.username.toLowerCase() === trimmedId ||
+      (u.email && u.email.toLowerCase() === trimmedId);
+    const matchRole = !role || u.role === role;
+    return matchId && matchRole;
+  });
+
+  if (idx === -1) {
+    return res.status(404).json({ error: 'Akun dengan username/email tersebut tidak ditemukan.' });
+  }
+  const storedPhone = (users[idx].phone || '').replace(/\D/g, '');
+  if (!storedPhone || storedPhone !== cleanPhone) {
+    return res.status(401).json({ error: 'Nomor WhatsApp / HP tidak sesuai dengan akun yang terdaftar.' });
+  }
+
+  users[idx].password = String(newPassword);
+  db.saveUsers(users);
+  res.json({ success: true, username: users[idx].username });
+});
+
 // ════════════════════════════════════════════════════════════
 // LAPORAN
 // ════════════════════════════════════════════════════════════

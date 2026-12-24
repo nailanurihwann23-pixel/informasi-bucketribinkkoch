@@ -430,6 +430,41 @@ export async function changePassword(username, oldPassword, newPassword) {
   });
 }
 
+export async function resetPassword({ identifier, phone, newPassword, role } = {}) {
+  if (!identifier || !phone || !newPassword) {
+    throw new Error('Username/Email, nomor WhatsApp/HP, dan kata sandi baru wajib diisi.');
+  }
+  if (String(newPassword).length < 6) {
+    throw new Error('Kata sandi baru minimal 6 karakter.');
+  }
+  if (await shouldUseStaticMode()) {
+    const trimmedId  = String(identifier).trim().toLowerCase();
+    const cleanPhone = String(phone).replace(/\D/g, '');
+    const users = [...(await loadCollection('users'))];
+    const idx = users.findIndex((u) => {
+      const matchId =
+        u.username.toLowerCase() === trimmedId ||
+        (u.email && u.email.toLowerCase() === trimmedId);
+      const matchRole = !role || u.role === role;
+      return matchId && matchRole;
+    });
+    if (idx === -1) {
+      throw new Error('Akun dengan username/email tersebut tidak ditemukan.');
+    }
+    const storedPhone = (users[idx].phone || '').replace(/\D/g, '');
+    if (!storedPhone || storedPhone !== cleanPhone) {
+      throw new Error('Nomor WhatsApp / HP tidak sesuai dengan akun yang terdaftar.');
+    }
+    users[idx] = { ...users[idx], password: String(newPassword) };
+    saveCollection('users', users);
+    return { success: true, username: users[idx].username };
+  }
+  return apiFetch('/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({ identifier, phone, newPassword, role }),
+  });
+}
+
 export async function logoutAdmin() {
   return { success: true };
 }

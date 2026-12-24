@@ -8,6 +8,7 @@ import { useNavigate, Navigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth.js';
 import { ROUTES } from '../../app/routes.jsx';
 import LoadingSpinner from '../../components/ui/LoadingSpinner.jsx';
+import PasswordInput from '../../components/ui/PasswordInput.jsx';
 
 export default function CustomerRegisterPage() {
   const { register, user, loading } = useAuth();
@@ -226,15 +227,13 @@ export default function CustomerRegisterPage() {
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)', marginBottom: 'var(--space-4)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 'var(--space-3)', marginBottom: 'var(--space-4)' }}>
             <div className="form-group">
               <label className="form-label" htmlFor="reg-password">
                 Kata Sandi <span className="required">*</span>
               </label>
-              <input
+              <PasswordInput
                 id="reg-password"
-                className="form-input"
-                type="password"
                 name="password"
                 value={form.password}
                 onChange={handleChange}
@@ -247,10 +246,8 @@ export default function CustomerRegisterPage() {
               <label className="form-label" htmlFor="reg-confirmPassword">
                 Ulangi Sandi <span className="required">*</span>
               </label>
-              <input
+              <PasswordInput
                 id="reg-confirmPassword"
-                className="form-input"
-                type="password"
                 name="confirmPassword"
                 value={form.confirmPassword}
                 onChange={handleChange}

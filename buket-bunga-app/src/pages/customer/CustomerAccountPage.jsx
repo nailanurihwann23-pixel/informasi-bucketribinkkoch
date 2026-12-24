@@ -10,6 +10,7 @@ import { getOrdersByCustomer } from '../../services/mockService.js';
 import { ROUTES } from '../../app/routes.jsx';
 import { formatRupiah } from '../../utils/currency.js';
 import LoadingSpinner from '../../components/ui/LoadingSpinner.jsx';
+import PasswordInput from '../../components/ui/PasswordInput.jsx';
 import { changePassword } from '../../services/mockService.js';
 
 
@@ -209,26 +210,29 @@ export default function CustomerAccountPage() {
             alignItems: 'end',
           }}
         >
-          <input
-            type="password"
-            className="form-input"
+          <PasswordInput
+            id="acc-old-pwd"
+            name="oldPwd"
             placeholder="Kata sandi lama"
             value={oldPwd}
             onChange={(e) => setOldPwd(e.target.value)}
+            autoComplete="current-password"
           />
-          <input
-            type="password"
-            className="form-input"
+          <PasswordInput
+            id="acc-new-pwd"
+            name="newPwd"
             placeholder="Kata sandi baru"
             value={newPwd}
             onChange={(e) => setNewPwd(e.target.value)}
+            autoComplete="new-password"
           />
-          <input
-            type="password"
-            className="form-input"
+          <PasswordInput
+            id="acc-confirm-pwd"
+            name="confirmPwd"
             placeholder="Konfirmasi kata sandi baru"
             value={confirmPwd}
             onChange={(e) => setConfirmPwd(e.target.value)}
+            autoComplete="new-password"
           />
           <button
             type="button"

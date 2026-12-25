@@ -12,6 +12,7 @@ import { required, validatePhone } from '../../utils/validation.js';
 import { ROUTES } from '../../app/routes.jsx';
 import LoadingSpinner from '../../components/ui/LoadingSpinner.jsx';
 import ErrorState from '../../components/ui/ErrorState.jsx';
+import MidtransPayButton, { getPaymentBadgeStyle } from '../../components/payment/MidtransPayButton.jsx';
 
 const STATUS_STEPS = [
   { key: ORDER_STATUS.PENDING, label: 'Menunggu Konfirmasi', icon: '⏳' },
@@ -175,24 +176,34 @@ export default function OrderStatusPage() {
                 {orderResult.id}
               </h2>
             </div>
-            <div>
-              {isCancelled ? (
-                <span className="badge badge-danger" style={{ fontSize: 'var(--font-size-sm)', padding: '6px 14px' }}>
-                  🚫 Dibatalkan
-                </span>
-              ) : (
-                <span
-                  className={`badge ${orderResult.status === ORDER_STATUS.DONE
-                    ? 'badge-success'
-                    : orderResult.status === ORDER_STATUS.PROCESSING
-                      ? 'badge-primary'
-                      : 'badge-warning'
-                    }`}
-                  style={{ fontSize: 'var(--font-size-sm)', padding: '6px 14px' }}
-                >
-                  {orderResult.status}
-                </span>
-              )}
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 'var(--space-2)' }}>
+              <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                {(() => {
+                  const pBadge = getPaymentBadgeStyle(orderResult.paymentStatus);
+                  return (
+                    <span className={`badge ${pBadge.className}`} style={{ fontSize: 'var(--font-size-xs)', padding: '5px 12px' }}>
+                      {pBadge.label}
+                    </span>
+                  );
+                })()}
+                {isCancelled ? (
+                  <span className="badge badge-danger" style={{ fontSize: 'var(--font-size-sm)', padding: '6px 14px' }}>
+                    🚫 Dibatalkan
+                  </span>
+                ) : (
+                  <span
+                    className={`badge ${orderResult.status === ORDER_STATUS.DONE
+                      ? 'badge-success'
+                      : orderResult.status === ORDER_STATUS.PROCESSING
+                        ? 'badge-primary'
+                        : 'badge-warning'
+                      }`}
+                    style={{ fontSize: 'var(--font-size-sm)', padding: '6px 14px' }}
+                  >
+                    {orderResult.status}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 
@@ -308,6 +319,17 @@ export default function OrderStatusPage() {
                 <p style={{ marginTop: '2px' }}>{orderResult.adminNote}</p>
               </div>
             )}
+
+            {/* Tombol Pembayaran Midtrans */}
+            <div style={{ marginTop: 'var(--space-5)', padding: 'var(--space-4)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-pink-soft)', background: 'var(--color-white)' }}>
+              <div style={{ fontSize: 'var(--font-size-xs)', fontWeight: 600, marginBottom: 'var(--space-2)', color: 'var(--color-text-primary)' }}>
+                💳 Pembayaran Online (Midtrans)
+              </div>
+              <MidtransPayButton
+                order={orderResult}
+                onPaymentUpdated={(updated) => setOrderResult(updated)}
+              />
+            </div>
 
             {orderResult.note && (
               <div style={{ marginTop: 'var(--space-4)', padding: 'var(--space-3) var(--space-4)', background: 'var(--color-pink-soft)', borderRadius: 'var(--radius-md)', fontSize: 'var(--font-size-xs)' }}>

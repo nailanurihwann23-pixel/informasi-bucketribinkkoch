@@ -12,6 +12,7 @@ import { ROUTES } from '../../app/routes.jsx';
 import { useAuth } from '../../context/useAuth.js';
 import { useCart } from '../../context/useCart.js';
 import LoadingSpinner from '../../components/ui/LoadingSpinner.jsx';
+import MidtransPayButton from '../../components/payment/MidtransPayButton.jsx';
 
 export default function OrderFormPage() {
   const [searchParams] = useSearchParams();
@@ -317,6 +318,14 @@ export default function OrderFormPage() {
               <span style={{ color: 'var(--color-text-secondary)' }}>Alamat:</span>
               <span style={{ textAlign: 'right', maxWidth: '240px' }}>{orderSuccess.address}</span>
             </div>
+          </div>
+
+          {/* Pembayaran Midtrans */}
+          <div style={{ marginBottom: 'var(--space-6)', display: 'flex', justifyContent: 'center' }}>
+            <MidtransPayButton
+              order={orderSuccess}
+              onPaymentUpdated={(updated) => setOrderSuccess(updated)}
+            />
           </div>
 
           {/* Aksi Selanjutnya */}

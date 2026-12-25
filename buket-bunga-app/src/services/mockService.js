@@ -495,3 +495,41 @@ export async function getReportSummary() {
   }
   return apiFetch('/reports/summary');
 }
+
+// ════════════════════════════════════════════════════════════
+// PEMBAYARAN MIDTRANS
+// ════════════════════════════════════════════════════════════
+
+export const PAYMENT_STATUS = {
+  UNPAID:  'Belum Dibayar',
+  PENDING: 'Menunggu Pembayaran',
+  PAID:    'Sudah Dibayar',
+  FAILED:  'Gagal / Kedaluwarsa',
+};
+
+export async function getPaymentConfig() {
+  if (await shouldUseStaticMode()) {
+    return { isConfigured: false, clientKey: '', snapJsUrl: '', isProduction: false };
+  }
+  return apiFetch('/payment/config');
+}
+
+export async function createMidtransTransaction(orderId) {
+  if (await shouldUseStaticMode()) {
+    throw new Error('Pembayaran online Midtrans membutuhkan server backend aktif (jalankan di laptop atau hubungkan VITE_API_URL).');
+  }
+  return apiFetch('/payment/create-transaction', {
+    method: 'POST',
+    body: JSON.stringify({ orderId }),
+  });
+}
+
+export async function verifyMidtransPayment(orderId, midtransOrderId) {
+  if (await shouldUseStaticMode()) {
+    throw new Error('Verifikasi Midtrans membutuhkan server backend aktif.');
+  }
+  return apiFetch(`/payment/verify/${encodeURIComponent(orderId)}`, {
+    method: 'POST',
+    body: JSON.stringify(midtransOrderId ? { midtransOrderId } : {}),
+  });
+}

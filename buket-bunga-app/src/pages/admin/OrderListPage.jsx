@@ -5,7 +5,8 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getOrders, updateOrderStatus } from '../../services/mockService.js';
+import { getOrders, updateOrderStatus, verifyMidtransPayment } from '../../services/mockService.js';
+import { getPaymentBadgeStyle } from '../../components/payment/MidtransPayButton.jsx';
 import { ORDER_STATUS } from '../../data/mockOrders.js';
 import { formatRupiah } from '../../utils/currency.js';
 import { ROUTES } from '../../app/routes.jsx';
@@ -310,9 +311,19 @@ export default function OrderListPage() {
                         : formatRupiah(o.total)}
                     </td>
                     <td>
-                      <span className={`badge ${getStatusBadgeClass(o.status)}`}>
-                        {o.status}
-                      </span>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
+                        <span className={`badge ${getStatusBadgeClass(o.status)}`}>
+                          {o.status}
+                        </span>
+                        {(() => {
+                          const pBadge = getPaymentBadgeStyle(o.paymentStatus);
+                          return (
+                            <span className={`badge ${pBadge.className}`} style={{ fontSize: '10px' }}>
+                              {pBadge.label}
+                            </span>
+                          );
+                        })()}
+                      </div>
                     </td>
                     <td style={{ textAlign: 'center' }}>
                       <button
@@ -480,6 +491,45 @@ export default function OrderListPage() {
                     ? 'Menunggu Harga Konsultasi'
                     : formatRupiah(selectedOrder.total)}
                 </span>
+              </div>
+
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 'var(--space-2)',
+                  marginTop: 'var(--space-2)',
+                  fontSize: 'var(--font-size-xs)',
+                }}
+              >
+                <span>Status Pembayaran Midtrans:</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                  {(() => {
+                    const pBadge = getPaymentBadgeStyle(selectedOrder.paymentStatus);
+                    return <span className={`badge ${pBadge.className}`}>{pBadge.label}</span>;
+                  })()}
+                  {selectedOrder.midtransOrderId && selectedOrder.paymentStatus !== 'Sudah Dibayar' && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={async () => {
+                        try {
+                          const res = await verifyMidtransPayment(selectedOrder.id, selectedOrder.midtransOrderId);
+                          if (res?.order) {
+                            setOrders((prev) => prev.map((o) => (o.id === res.order.id ? res.order : o)));
+                            setSelectedOrder(res.order);
+                          }
+                        } catch {
+                          // abaikan
+                        }
+                      }}
+                    >
+                      🔄 Sync Midtrans
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
 

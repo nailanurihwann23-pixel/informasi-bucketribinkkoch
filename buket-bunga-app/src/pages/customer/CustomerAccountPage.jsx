@@ -11,6 +11,7 @@ import { ROUTES } from '../../app/routes.jsx';
 import { formatRupiah } from '../../utils/currency.js';
 import LoadingSpinner from '../../components/ui/LoadingSpinner.jsx';
 import PasswordInput from '../../components/ui/PasswordInput.jsx';
+import MidtransPayButton, { getPaymentBadgeStyle } from '../../components/payment/MidtransPayButton.jsx';
 import { changePassword } from '../../services/mockService.js';
 
 
@@ -327,9 +328,15 @@ export default function CustomerAccountPage() {
                       })}
                     </span>
                   </div>
-                  <span className={`badge ${getStatusBadgeClass(order.status)}`}>
-                    {order.status}
-                  </span>
+                  <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+                    {(() => {
+                      const pBadge = getPaymentBadgeStyle(order.paymentStatus);
+                      return <span className={`badge ${pBadge.className}`}>{pBadge.label}</span>;
+                    })()}
+                    <span className={`badge ${getStatusBadgeClass(order.status)}`}>
+                      {order.status}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Items */}
@@ -368,26 +375,35 @@ export default function CustomerAccountPage() {
                   </div>
                 )}
 
-                {/* Footer Total */}
+                {/* Footer Total & Bayar */}
                 <div
                   style={{
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
                     flexWrap: 'wrap',
-                    gap: 'var(--space-2)',
+                    gap: 'var(--space-3)',
                     borderTop: '1px dashed var(--color-border)',
                     paddingTop: 'var(--space-3)',
                   }}
                 >
-                  <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
-                    Total Pembayaran:
-                  </span>
-                  <strong style={{ fontSize: order.total === 0 && (order.needsConsultation || order.items?.some((i) => i.isCustom)) ? 'var(--font-size-sm)' : 'var(--font-size-lg)', color: 'var(--color-pink-primary)' }}>
-                    {order.total === 0 && (order.needsConsultation || order.items?.some((i) => i.isCustom))
-                      ? 'Menunggu Konfirmasi Harga Admin'
-                      : formatRupiah(order.total)}
-                  </strong>
+                  <div>
+                    <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', display: 'block' }}>
+                      Total Pembayaran:
+                    </span>
+                    <strong style={{ fontSize: order.total === 0 && (order.needsConsultation || order.items?.some((i) => i.isCustom)) ? 'var(--font-size-sm)' : 'var(--font-size-lg)', color: 'var(--color-pink-primary)' }}>
+                      {order.total === 0 && (order.needsConsultation || order.items?.some((i) => i.isCustom))
+                        ? 'Menunggu Konfirmasi Harga Admin'
+                        : formatRupiah(order.total)}
+                    </strong>
+                  </div>
+                  <MidtransPayButton
+                    order={order}
+                    compact
+                    onPaymentUpdated={(updated) => {
+                      setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+                    }}
+                  />
                 </div>
               </div>
             ))}

@@ -70,6 +70,10 @@ if (!readJson('transactions.json')) {
   writeJson('transactions.json', []);
   console.log('✅ transactions.json dibuat untuk riwayat pembayaran.');
 }
+if (!readJson('wa_logs.json')) {
+  writeJson('wa_logs.json', []);
+  console.log('✅ wa_logs.json dibuat untuk log notifikasi WhatsApp.');
+}
 
 // ── Ekspor fungsi database ────────────────────────────────
 
@@ -89,4 +93,8 @@ module.exports = {
   // TRANSACTIONS (Riwayat Pembayaran Midtrans)
   getTransactions:  () => readJson('transactions.json') || [],
   saveTransactions: (data) => writeJson('transactions.json', data),
+
+  // WHATSAPP NOTIFICATION LOGS
+  getWaLogs:        () => readJson('wa_logs.json') || [],
+  saveWaLogs:       (data) => writeJson('wa_logs.json', data),
 };
